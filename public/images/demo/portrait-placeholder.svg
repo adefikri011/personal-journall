@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+  <rect width="900" height="1100" fill="#e9e5d9"/>
+  <rect x="76" y="72" width="748" height="956" rx="28" fill="#fbf9f2"/>
+  <circle cx="450" cy="374" r="152" fill="#facc15"/>
+  <path d="M194 930c24-216 108-340 256-340s232 124 256 340" fill="#1c1c19"/>
+  <path d="M340 425c28 26 66 40 110 40s82-14 110-40" fill="none" stroke="#1c1c19" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="390" cy="360" r="13" fill="#1c1c19"/>
+  <circle cx="510" cy="360" r="13" fill="#1c1c19"/>
+  <text x="450" y="990" fill="#53544f" font-family="monospace" font-size="24" text-anchor="middle">CONTOH · BUKAN POTRET NYATA</text>
+</svg>

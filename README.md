@@ -4,7 +4,10 @@ Journal is a personal publishing platform for writing, learning notes, academic 
 
 ## Current stage
 
-This repository currently contains the Phase 1 project foundation. Public publishing, database access, authentication, and CMS workflows have not been implemented yet.
+The public Journal interface is implemented with typed local demo fixtures.
+Database access, authentication, and CMS workflows are not implemented yet.
+Fixture articles, milestones, and moments are illustrative and must be
+replaced with owner-provided content before launch.
 
 ## Stack
 
@@ -23,7 +26,25 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-No application environment variables are required for the current foundation.
+The checked-in `.env.example` documents:
+
+- `NEXT_PUBLIC_SITE_URL` for canonical URLs and sitemap entries.
+- `JOURNAL_DEMO_MODE` to keep demo content out of search indexing.
+- `JOURNAL_CONTACT_EMAIL` for the About page contact link.
+
+Demo mode is enabled by default. Keep it enabled until all fixture data in
+`src/lib/data/mock-data.ts` and demo images in `public/images/demo/` have
+been replaced with real content. Do not disable it to publish the fixtures.
+
+## Routes
+
+- `/` — editorial homepage
+- `/journal` and `/journal/[slug]` — journal index and article pages
+- `/categories` and `/categories/[slug]` — category directory and entries
+- `/archive` — year/month archive
+- `/milestones` — milestones
+- `/moments` — photo moments with keyboard-accessible lightbox
+- `/about` — about and contact
 
 ## Quality checks
 

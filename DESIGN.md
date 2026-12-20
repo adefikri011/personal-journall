@@ -70,20 +70,21 @@ Use it as a starting point, not mandatory copy on every page.
 
 ## 3. Color system
 
-Use a restrained warm-neutral palette with deep navy text and a muted
-blue accent.
+Use a restrained warm-neutral palette with near-black text and a bold
+yellow accent. Keep yellow for interactive emphasis and small highlights;
+do not use it as a large decorative background.
 
   Token                     Hex         Usage
   ------------------------- ----------- -----------------------------
   `--color-canvas`          `#F8F7F3`   Main page background
   `--color-surface`         `#FFFFFF`   Elevated/contained surfaces
   `--color-surface-muted`   `#F0EFEA`   Quiet inset backgrounds
-  `--color-ink`             `#192B43`   Primary text and headings
-  `--color-ink-secondary`   `#5E6874`   Secondary text
-  `--color-ink-tertiary`    `#7C858E`   Metadata and subdued labels
+  `--color-ink`             `#1B1B18`   Primary text and headings
+  `--color-ink-secondary`   `#62625D`   Secondary text
+  `--color-ink-tertiary`    `#777770`   Metadata and subdued labels
   `--color-line`            `#E4E2DC`   Dividers and borders
-  `--color-accent`          `#6D879F`   Links and selected accents
-  `--color-accent-hover`    `#526F89`   Hover/active accent
+  `--color-accent`          `#FACC15`   Primary actions and highlights
+  `--color-accent-hover`    `#EAB308`   Hover/active accent
   `--color-success`         `#34745B`   Success states
   `--color-warning`         `#9A6A27`   Warning states
   `--color-danger`          `#A44743`   Destructive/error states
@@ -91,9 +92,10 @@ blue accent.
 ### Color rules
 
 -   The canvas should remain predominantly warm off-white.
--   Use ink/navy for primary typography.
--   Accent blue is for links, focus, and small highlights---not large
-    decorative blocks.
+-   Use near-black ink for primary typography.
+-   Use dark text on yellow controls to preserve contrast.
+-   Yellow is for primary actions, active navigation, and small
+    highlights---not large decorative blocks.
 -   Do not use gradients as a default background treatment.
 -   Do not use random bright colors for category labels.
 -   Status colors must also have text/icon labels; never rely on color
@@ -162,10 +164,10 @@ labels: 500--600. - Metadata: 400--500.
 
 ### Global container
 
--   Maximum content width: **1200px**.
--   Standard desktop horizontal page padding: **48px**.
--   Tablet horizontal padding: **32px**.
--   Mobile horizontal padding: **20px**.
+-   Maximum content width: **1152px**.
+-   Standard desktop horizontal page padding: **32px**.
+-   Tablet horizontal padding: **24px**.
+-   Mobile horizontal padding: **16px**.
 -   Very narrow mobile minimum horizontal padding: **16px**.
 -   Article reading column: **680--740px** maximum.
 -   Wide editorial feature area: **900--1100px** maximum.
@@ -212,21 +214,22 @@ document why.
 
 -   Height: approximately 72px desktop; 64px mobile.
 -   Wordmark aligned to the content container.
--   Primary navigation: Journal, Archive, About.
+-   Primary navigation: Beranda, Jurnal, Kategori, Arsip, Milestones,
+    Moments, Tentang.
 -   Keep the header visually quiet.
 -   Use a thin bottom divider only if it improves separation.
--   Sticky behavior is optional; do not make it sticky by default
-    without a usability reason.
--   Mobile navigation must be keyboard accessible and have a clear
-    open/close state.
+-   Keep the header sticky, contained within the page container, and
+    usable without covering content.
+-   Mobile navigation must be keyboard accessible, scroll when needed,
+    and have clear open/close states; Escape closes the drawer.
 
 ### Footer
 
 -   Keep it compact.
--   Include wordmark, short description if useful, navigation, and
-    copyright.
--   Do not add social icons or link groups without real destinations.
--   Avoid oversized multi-column SaaS-style footers.
+-   Keep it contained within the page container and avoid clipped edges.
+-   Include wordmark, short description, useful site/category links,
+    real social destinations only, copyright, and back-to-top.
+-   Keep columns compact and editorial rather than dashboard-like.
 
 ## 7. Homepage composition
 
@@ -234,16 +237,15 @@ The homepage should feel like an editorial front page, not a dashboard.
 
 Recommended sequence:
 
-1.  **Header:** wordmark and concise navigation.
-2.  **Intro/hero:** one clear headline, one short supporting sentence.
-3.  **Featured story:** one selected article with strong title,
-    metadata, and optional image.
-4.  **Latest writing:** a clean editorial list, not a wall of cards.
-5.  **Browse by category:** restrained text links or compact category
-    list.
-6.  **Archive entry point:** simple year-based navigation or a short
-    invitation.
-7.  **Footer:** minimal.
+1.  **Header:** wordmark and concise, responsive navigation.
+2.  **Intro/hero:** one clear headline, short supporting copy, and
+    direct journal/archive actions.
+3.  **Featured story:** a selected article or file-explorer preview.
+4.  **Now:** a concise current-focus highlight when owner-provided.
+5.  **Latest writing:** a small set of recent entries.
+6.  **Browse by category:** a restrained folder-inspired directory.
+7.  **Milestones and moments:** previews only when real content exists.
+8.  **Footer:** compact links and copyright.
 
 ### Hero rules
 
@@ -541,17 +543,17 @@ syntax to the project's Tailwind/CSS setup.
   --color-canvas: #F8F7F3;
   --color-surface: #FFFFFF;
   --color-surface-muted: #F0EFEA;
-  --color-ink: #192B43;
-  --color-ink-secondary: #5E6874;
-  --color-ink-tertiary: #7C858E;
+  --color-ink: #1B1B18;
+  --color-ink-secondary: #62625D;
+  --color-ink-tertiary: #777770;
   --color-line: #E4E2DC;
-  --color-accent: #6D879F;
-  --color-accent-hover: #526F89;
+  --color-accent: #FACC15;
+  --color-accent-hover: #EAB308;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-editorial: "Newsreader", Georgia, serif;
 
-  --content-max: 1200px;
+  --content-max: 1152px;
   --reading-max: 720px;
 
   --space-1: 4px;

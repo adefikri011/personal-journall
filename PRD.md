@@ -113,6 +113,9 @@ multi-role permission system until there is a demonstrated need.
 
   `/journal/[slug]`       Canonical article page  Index when published
 
+  `/categories`           Browse all categories   Index when useful and
+                                                  populated
+
   `/categories/[slug]`    Articles in a category  Index when useful and
                                                   populated
 
@@ -121,6 +124,10 @@ multi-role permission system until there is a demonstrated need.
 
   `/archive`              Browse articles by      Index if useful
                           year/month              
+
+  `/milestones`           Personal milestones     Index when populated
+
+  `/moments`              Photo moments           Index when populated
 
   `/about`                Brief explanation of    Index
                           the publication         
@@ -310,6 +317,12 @@ results useful and provide a no-results state.
 and social metadata. - Generate descriptive page titles and
 descriptions. - Use a suitable default social image when no article
 cover exists. - Share actions must use the actual canonical URL.
+
+### 6.10 Personal milestones and moments
+
+**P1** - Present owner-provided milestones and photo moments in distinct
+public archives. - Include accurate dates, captions, and accessible image
+text. - Do not invent achievements, personal history, or photographs.
 
 ## 7. SEO requirements --- high priority
 
@@ -581,3 +594,6 @@ only after deciding whether it is necessary.
 -   Public content must be fast and crawlable.
 -   The admin experience should be efficient, not visually overdesigned.
 -   Never sacrifice accessibility, security, or SEO for visual effects.
+-   Clearly labeled demo fixtures are for local preview only; keep them
+    out of indexing and replace them with owner-provided content before
+    launch.

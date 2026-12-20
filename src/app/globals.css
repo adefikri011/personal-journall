@@ -34,18 +34,18 @@
 }
 
 @theme inline {
-  --color-canvas: #f8f7f3;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f0efea;
-  --color-ink: #192b43;
-  --color-ink-secondary: #5e6874;
-  --color-ink-tertiary: #7c858e;
-  --color-line: #e4e2dc;
-  --color-brand-accent: #6d879f;
-  --color-brand-accent-hover: #526f89;
-  --color-success: #34745b;
-  --color-warning: #9a6a27;
-  --color-danger: #a44743;
+  --color-canvas: #fbf9f2;
+  --color-surface: #fffefa;
+  --color-surface-muted: #f3f0e7;
+  --color-ink: #1c1c19;
+  --color-ink-secondary: #53544f;
+  --color-ink-tertiary: #6b6d66;
+  --color-line: #deddd5;
+  --color-brand-accent: #facc15;
+  --color-brand-accent-hover: #896900;
+  --color-success: #276343;
+  --color-warning: #805500;
+  --color-danger: #9c3430;
 
   --color-background: var(--color-canvas);
   --color-foreground: var(--color-ink);
@@ -59,13 +59,13 @@
   --color-secondary-foreground: var(--color-ink);
   --color-muted: var(--color-surface-muted);
   --color-muted-foreground: var(--color-ink-secondary);
-  --color-accent: var(--color-surface-muted);
+  --color-accent: var(--color-brand-accent);
   --color-accent-foreground: var(--color-ink);
   --color-destructive: var(--color-danger);
   --color-border: var(--color-line);
   --color-input: var(--color-line);
   --color-ring: var(--color-brand-accent-hover);
-  --color-link: var(--color-brand-accent-hover);
+  --color-link: var(--color-ink);
 
   --font-sans: var(--font-journal-sans), ui-sans-serif, system-ui, sans-serif;
   --font-editorial: var(--font-journal-editorial), Georgia, serif;
@@ -74,6 +74,20 @@
 
 :root {
   color-scheme: light;
+  --content-max: 1200px;
+  --reading-max: 720px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
 }
 
 @media (max-width: 639px) {
@@ -93,27 +107,116 @@
   }
 }
 
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  html {
+    @apply font-sans scroll-smooth;
   }
 
-  html {
-    @apply font-sans;
+  body {
+    @apply min-h-screen bg-background text-foreground;
   }
 
   a {
-    color: var(--color-link);
-    text-decoration-line: underline;
-    text-underline-offset: 0.18em;
+    color: inherit;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-brand-accent-hover);
     outline-offset: 3px;
+  }
+
+  ::selection {
+    color: var(--color-ink);
+    background: var(--color-brand-accent);
+  }
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .prose-journal {
+    overflow-wrap: anywhere;
+  }
+
+  .prose-journal a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-accent-hover);
+    text-underline-offset: 0.2em;
+  }
+
+  .prose-journal h2,
+  .prose-journal h3 {
+    scroll-margin-top: 6rem;
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-muted);
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 65%),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s infinite;
+  content: "";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 120ms ease-out both root-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 180ms ease-out both root-fade-in;
+  }
+
+  @keyframes root-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes root-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 }
