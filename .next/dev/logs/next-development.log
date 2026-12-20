@@ -1,0 +1,7 @@
+{"timestamp":"00:00:02.369","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:02.370","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:02.370","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:05.636","source":"Server","level":"LOG","message":"○ Compiling / ..."}
+{"timestamp":"00:00:13.763","source":"Server","level":"WARN","message":"Route / is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev"}
+{"timestamp":"00:00:15.711","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:16.861","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
