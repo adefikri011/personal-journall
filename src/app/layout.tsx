@@ -13,15 +13,15 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "Journal",
+  title: "Journal | Catatan personal",
   description:
-    "A considered space to publish writing, document experiences, and keep useful ideas accessible over time.",
+    "Ruang untuk tulisan personal, catatan belajar, dokumentasi kegiatan, dan project yang mudah ditemukan kembali.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${inter.variable} ${newsreader.variable} min-h-full antialiased`}
     >
       <body className="min-h-full bg-background font-sans text-foreground">
