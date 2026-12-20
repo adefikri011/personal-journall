@@ -65,6 +65,23 @@ approves a specific use:
 -   Decorative components that add no information or usability.
 -   Over-designed admin pages that slow down writing.
 
+### Owner-approved visual exceptions
+
+The owner has approved these exceptions only for the homepage "Meja Kerja"
+concept and its shared navigation/footer styling:
+
+-   Window components may use a 2px ink border and a hard, unblurred ink
+    shadow (4px desktop, 3px mobile).
+-   Moments photo windows may use static rotations no larger than 2
+    degrees at viewports 768px and wider.
+-   Category folders may use the six documented tints, always alongside
+    visible category labels and ink text.
+-   Wallpaper sections may use a subtle 1px dot pattern made with CSS
+    `background-image`.
+
+These exceptions do not permit gradients, blur, floating decoration,
+continuous motion, or similar patterns elsewhere.
+
 ### Required design behavior
 
 -   Use typography, whitespace, grid, dividers, and editorial
@@ -123,8 +140,10 @@ approves a specific use:
 -   Keep page content within the documented max-widths.
 -   Keep article reading width around 680--740px.
 -   Maintain the 4px spacing scale.
--   Use Inter for UI/body and Newsreader selectively for editorial
-    emphasis, subject to optimized font loading.
+-   Use Bricolage Grotesque for headings and interface text, JetBrains
+    Mono for filenames, paths, dates, metadata, and status bars, and
+    Newsreader only for article body copy. Load through `next/font` with
+    robust fallbacks.
 -   Use semantic HTML before custom ARIA.
 -   Never use placeholder-only form labels.
 -   All controls must have visible focus states.

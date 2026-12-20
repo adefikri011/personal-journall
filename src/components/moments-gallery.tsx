@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/formatters";
 export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [selectedMoment, setSelectedMoment] = useState<JournalMoment | null>(
     null,
   );
@@ -19,6 +20,7 @@ export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
 
     if (selectedMoment && !dialog.open) {
       dialog.showModal();
+      closeRef.current?.focus();
     } else if (!selectedMoment && dialog.open) {
       dialog.close();
     }
@@ -34,43 +36,37 @@ export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
 
   return (
     <>
-      <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+      <div className="moment-sheet">
         {moments.map((moment, index) => (
-          <figure
-            className={`mb-5 break-inside-avoid overflow-hidden rounded-xl border border-line bg-surface ${
-              index % 4 === 1 ? "sm:mt-8" : ""
-            }`}
-            key={moment.id}
-          >
+          <figure key={moment.id}>
             <button
-              aria-label={`Perbesar momen: ${moment.title}`}
-              className="group block w-full text-left focus-visible:outline-offset-[-4px]"
+              aria-label={`Buka foto: ${moment.title}`}
+              className="block w-full text-left"
               onClick={(event) => {
                 triggerRef.current = event.currentTarget;
                 setSelectedMoment(moment);
               }}
               type="button"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-surface-muted">
-                <Image
-                  alt={moment.imageAlt}
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  src={moment.image}
-                />
-              </div>
-              <figcaption className="p-4 sm:p-5">
-                <p className="font-mono text-small text-ink-secondary">
-                  {moment.fileName} · {formatDate(moment.date)}
-                </p>
-                <h2 className="mt-2 font-editorial text-h3 font-bold tracking-tight text-ink">
-                  {moment.title}.
-                </h2>
-                <p className="mt-2 text-ui text-ink-secondary">
+              <Image
+                alt={moment.imageAlt}
+                className="moment-sheet__photo"
+                height={900}
+                loading="lazy"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 360px"
+                src={moment.image}
+                width={1200}
+              />
+              <span className="moment-sheet__caption block">
+                <span className="moment-sheet__number">
+                  {String(index + 1).padStart(2, "0")} /{" "}
+                  {formatDate(moment.date)}
+                </span>
+                <span className="mt-1 block font-medium">{moment.title}.</span>
+                <span className="mt-1 block text-ui text-ink-secondary">
                   {moment.caption}
-                </p>
-              </figcaption>
+                </span>
+              </span>
             </button>
           </figure>
         ))}
@@ -78,10 +74,11 @@ export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
 
       <dialog
         aria-labelledby="moment-dialog-title"
-        className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,920px)] max-w-none overflow-auto rounded-xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/70"
-        onCancel={(event) => {
-          event.preventDefault();
-          closeLightbox();
+        className="moment-lightbox"
+        onClick={(event) => {
+          if (event.target === dialogRef.current) {
+            closeLightbox();
+          }
         }}
         onClose={() => {
           setSelectedMoment(null);
@@ -90,8 +87,8 @@ export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
         ref={dialogRef}
       >
         {selectedMoment ? (
-          <div>
-            <div className="relative aspect-[4/3] max-h-[70dvh] bg-surface-muted">
+          <figure>
+            <div className="moment-lightbox__image">
               <Image
                 alt={selectedMoment.imageAlt}
                 className="object-contain"
@@ -101,28 +98,29 @@ export function MomentsGallery({ moments }: { moments: JournalMoment[] }) {
               />
               <button
                 aria-label="Tutup foto"
-                className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-surface-muted"
+                className="moment-lightbox__close"
                 onClick={closeLightbox}
+                ref={closeRef}
                 type="button"
               >
-                <X aria-hidden="true" className="size-5" />
+                <X aria-hidden="true" size={20} strokeWidth={1.7} />
               </button>
             </div>
-            <div className="p-5 sm:p-7">
-              <p className="font-mono text-small text-ink-secondary">
-                {selectedMoment.fileName} · {formatDate(selectedMoment.date)}
+            <figcaption className="p-5">
+              <p className="moment-sheet__number">
+                {formatDate(selectedMoment.date)}
               </p>
               <h2
-                className="mt-2 font-editorial text-h2 font-bold tracking-tight text-ink"
+                className="mt-2 font-editorial text-h2 font-semibold text-ink"
                 id="moment-dialog-title"
               >
                 {selectedMoment.title}.
               </h2>
-              <p className="mt-2 text-body text-ink-secondary">
+              <p className="mt-2 text-ui text-ink-secondary">
                 {selectedMoment.caption}
               </p>
-            </div>
-          </div>
+            </figcaption>
+          </figure>
         ) : null}
       </dialog>
     </>

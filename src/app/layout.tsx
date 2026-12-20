@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  JetBrains_Mono,
+  Newsreader,
+} from "next/font/google";
 import { DemoNotice } from "@/components/demo-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -11,14 +15,26 @@ import {
 } from "@/lib/site-config";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-journal-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-journal-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-journal-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 const newsreader = Newsreader({
   variable: "--font-journal-editorial",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -62,11 +78,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${newsreader.variable} min-h-full antialiased`}
+      className={`${bricolage.variable} ${jetBrainsMono.variable} ${newsreader.variable} min-h-full antialiased`}
     >
-      <body className="min-h-full bg-background font-sans text-foreground">
-        <SiteHeader />
+      <body className="public-body min-h-full bg-background font-sans text-foreground">
         {IS_DEMO_MODE ? <DemoNotice /> : null}
+        <SiteHeader />
         {children}
         <SiteFooter />
       </body>

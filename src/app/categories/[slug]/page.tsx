@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CategoryFolderCard, PostCard } from "@/components/content-cards";
+import { EntryIndex } from "@/components/entry-index";
 import { EmptyState } from "@/components/empty-state";
-import { FileExplorerWindow } from "@/components/file-explorer-window";
 import { PageIntro } from "@/components/page-intro";
-import { PathLabel } from "@/components/path-label";
 import {
-  FileExplorerSkeleton,
   LoadingRegion,
   PostGridSkeleton,
 } from "@/components/skeletons";
-import {
-  categories,
-  posts,
-} from "@/lib/data/mock-data";
+import { categories, posts } from "@/lib/data/mock-data";
 import { getCategoryBySlug, getCategoryPosts } from "@/lib/data/queries";
+import { getChapterNumber } from "@/lib/editorial";
 import { IS_DEMO_MODE } from "@/lib/site-config";
 
 export function generateStaticParams() {
@@ -70,60 +66,54 @@ async function CategoryContent({
     notFound();
   }
 
+  const chapter = getChapterNumber(category.slug);
+  const otherCategories = categories.filter((item) => item.slug !== slug);
+
   return (
     <>
       <PageIntro
         description={category.description}
-        eyebrow={`${categoryPosts.length} tulisan`}
-        path={category.path}
+        eyebrow={`BAB ${chapter} · ${categoryPosts.length} tulisan`}
         title={`${category.name}.`}
       />
-      <section aria-labelledby="folder-title" className="mb-12">
-        <h2 className="sr-only" id="folder-title">
-          File explorer kategori {category.name}
-        </h2>
-        <FileExplorerWindow
-          emptyMessage="Folder ini masih kosong. Tulisan yang sesuai akan muncul di sini."
-          path={category.path}
-          posts={categoryPosts}
-        />
-      </section>
-      {categoryPosts.length > 0 ? (
-        <section aria-labelledby="category-posts-title">
-          <PathLabel path={`${category.path}\\Entries`} />
+      <section aria-labelledby="chapter-entries-title">
+        <div className="mb-5 flex items-baseline justify-between gap-4">
           <h2
-            className="mb-7 font-editorial text-h2 font-bold tracking-tight text-ink"
-            id="category-posts-title"
+            className="font-editorial text-h2 font-semibold tracking-tight text-ink"
+            id="chapter-entries-title"
           >
-            Semua tulisan di folder ini.
+            Isi bab.
           </h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categoryPosts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        </section>
-      ) : (
-        <EmptyState
-          description="Folder ini akan terisi setelah tulisan pertama diterbitkan."
-          href="/journal"
-          linkLabel="Jelajahi semua tulisan"
-          title="Belum ada tulisan di folder ini."
-          icon="folder"
-        />
-      )}
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {categories
-          .filter((item) => item.slug !== category.slug)
-          .slice(0, 3)
-          .map((item) => (
-            <CategoryFolderCard
-              category={item}
-              count={posts.filter((post) => post.categorySlug === item.slug).length}
-              key={item.slug}
-            />
+        </div>
+        {categoryPosts.length > 0 ? (
+          <EntryIndex entries={categoryPosts} showExcerpt showChapter />
+        ) : (
+          <EmptyState
+            description="Tulisan yang sesuai akan muncul di sini saat diterbitkan."
+            href="/journal"
+            linkLabel="Jelajahi jurnal"
+            title="Bab ini belum memiliki tulisan."
+          />
+        )}
+      </section>
+
+      <nav aria-label="Bab lainnya" className="mt-14 border-t border-line pt-6">
+        <h2 className="mb-3 font-editorial text-h3 font-semibold text-ink">
+          Bab lainnya.
+        </h2>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {otherCategories.map((item) => (
+            <li key={item.slug}>
+              <Link
+                className="inline-flex min-h-11 items-center text-ui text-ink-secondary underline underline-offset-4 hover:text-ink"
+                href={`/categories/${item.slug}`}
+              >
+                {item.name}
+              </Link>
+            </li>
           ))}
-      </div>
+        </ul>
+      </nav>
     </>
   );
 }
@@ -131,10 +121,7 @@ async function CategoryContent({
 function CategoryDataSkeleton() {
   return (
     <LoadingRegion>
-      <FileExplorerSkeleton />
-      <div className="mt-12">
-        <PostGridSkeleton count={3} />
-      </div>
+      <PostGridSkeleton count={6} />
     </LoadingRegion>
   );
 }

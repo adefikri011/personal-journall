@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { MilestoneCard } from "@/components/content-cards";
+import { MilestoneTable } from "@/components/milestone-table";
 import { PageIntro } from "@/components/page-intro";
 import {
   LoadingRegion,
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-async function MilestoneGrid() {
+async function MilestoneContent() {
   const milestones = await getMilestones();
 
   if (milestones.length === 0) {
@@ -36,13 +36,7 @@ async function MilestoneGrid() {
     );
   }
 
-  return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {milestones.map((milestone) => (
-        <MilestoneCard key={milestone.id} milestone={milestone} />
-      ))}
-    </div>
-  );
+  return <MilestoneTable milestones={milestones} />;
 }
 
 export default function MilestonesPage() {
@@ -51,8 +45,7 @@ export default function MilestonesPage() {
       <PageIntro
         description="Catatan tentang proses yang selesai, hal yang dipelajari, dan langkah kecil yang ingin diingat."
         eyebrow="Proses"
-        path={String.raw`C:\Journal\Milestones`}
-        title="Langkah yang membentuk perjalanan."
+        title="Jejak perjalanan."
       />
       <Suspense
         fallback={
@@ -61,7 +54,7 @@ export default function MilestonesPage() {
           </LoadingRegion>
         }
       >
-        <MilestoneGrid />
+        <MilestoneContent />
       </Suspense>
     </main>
   );

@@ -1,90 +1,72 @@
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import type { CSSProperties } from "react";
 import { categories } from "@/lib/data/mock-data";
+import { getCategoryTint } from "@/components/desk/category-tints";
 
 const siteLinks = [
-  { href: "/", label: "Beranda" },
   { href: "/journal", label: "Jurnal" },
+  { href: "/categories", label: "Kategori" },
   { href: "/archive", label: "Arsip" },
+  { href: "/milestones", label: "Milestones" },
+  { href: "/moments", label: "Moments" },
   { href: "/about", label: "Tentang" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-surface">
-      <div className="site-container grid gap-10 py-12 md:grid-cols-12 md:py-16">
-        <div className="md:col-span-4">
+    <footer className="site-footer">
+      <div className="site-container site-footer__main">
+        <div className="site-footer__identity">
           <Link
             aria-label="Journal, kembali ke beranda"
-            className="font-editorial text-2xl font-bold tracking-tight text-ink no-underline"
+            className="site-wordmark"
             href="/"
           >
             journal.
           </Link>
-          <p className="mt-3 max-w-xs text-body text-ink-secondary">
-            Ruang untuk menulis, mendokumentasikan pengalaman, dan menyimpan
-            gagasan.
-          </p>
-          <p className="mt-6 font-mono text-small text-ink-secondary">
-            © Journal
+          <p>
+            Tempat menulis, mendokumentasikan pengalaman, dan menyimpan gagasan
+            agar mudah ditemukan kembali.
           </p>
         </div>
 
-        <div className="grid gap-8 sm:grid-cols-3 md:col-span-7 md:col-start-6">
+        <div className="site-footer__links">
           <nav aria-label="Tautan situs">
-            <h2 className="text-ui font-semibold text-ink">Situs</h2>
-            <ul className="mt-3 space-y-2">
+            <h2>Situs</h2>
+            <ul>
               {siteLinks.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    className="inline-flex min-h-8 items-center text-ui text-ink-secondary underline-offset-4 hover:text-ink hover:underline"
-                    href={href}
-                  >
-                    {label}
-                  </Link>
+                  <Link href={href}>{label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="Tautan kategori">
-            <h2 className="text-ui font-semibold text-ink">Kategori</h2>
-            <ul className="mt-3 space-y-2">
+          <nav aria-label="Tautan bab">
+            <h2>Bab</h2>
+            <ul>
               {categories.map(({ name, slug }) => (
                 <li key={slug}>
-                  <Link
-                    className="inline-flex min-h-8 items-center text-ui text-ink-secondary underline-offset-4 hover:text-ink hover:underline"
-                    href={`/categories/${slug}`}
-                  >
-                    {name}
+                  <Link href={`/categories/${slug}`}>
+                    <span
+                      aria-hidden="true"
+                      className="site-footer__category-dot"
+                      style={{
+                        "--category-tint": getCategoryTint(slug),
+                      } as CSSProperties}
+                    />
+                    <span>{name}</span>
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link
-                  className="inline-flex min-h-8 items-center text-ui font-medium text-ink underline underline-offset-4"
-                  href="/categories"
-                >
-                  Semua kategori
-                </Link>
-              </li>
             </ul>
           </nav>
-
-          <div>
-            <h2 className="text-ui font-semibold text-ink">Sosial</h2>
-            <p className="mt-3 text-ui text-ink-secondary">
-              Tautan sosial belum ditambahkan.
-            </p>
-            <Link
-              className="mt-7 inline-flex min-h-11 items-center gap-2 text-ui font-medium text-ink underline underline-offset-4"
-              href="#top"
-            >
-              Kembali ke atas
-              <ArrowUp aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
         </div>
+      </div>
+
+      <div className="site-container site-footer__status">
+        <p>© {new Date().getFullYear()} Journal</p>
+        <Link href="#top">Kembali ke atas ↑</Link>
       </div>
     </footer>
   );

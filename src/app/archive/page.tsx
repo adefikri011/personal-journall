@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { EntryIndex } from "@/components/entry-index";
 import { PageIntro } from "@/components/page-intro";
-import { ArchiveRowSkeleton, LoadingRegion } from "@/components/skeletons";
-import { categories } from "@/lib/data/mock-data";
+import {
+  ArchiveRowSkeleton,
+  LoadingRegion,
+  Skeleton,
+} from "@/components/skeletons";
 import { getPosts } from "@/lib/data/queries";
 import type { JournalPost } from "@/lib/data/types";
-import { formatDate, getUtcMonth, getUtcYear } from "@/lib/formatters";
-import Link from "next/link";
+import { formatMonthYear, getUtcMonth, getUtcYear } from "@/lib/formatters";
 
 export const metadata: Metadata = {
   title: "Arsip",
@@ -46,25 +50,18 @@ function groupByYearAndMonth(posts: JournalPost[]): YearGroup[] {
   }
 
   return [...years.entries()]
-    .sort(([yearA], [yearB]) => yearB - yearA)
+    .sort(([first], [second]) => second - first)
     .map(([year, months]) => ({
       year,
       months: [...months.entries()]
-        .sort(([monthA], [monthB]) => monthB - monthA)
+        .sort(([first], [second]) => second - first)
         .map(([month, monthPosts]) => ({
           month,
-          posts: monthPosts.sort((a, b) =>
-            b.publishedAt.localeCompare(a.publishedAt),
+          posts: monthPosts.sort((first, second) =>
+            second.publishedAt.localeCompare(first.publishedAt),
           ),
         })),
     }));
-}
-
-function monthLabel(month: number, year: number) {
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month, 1)));
 }
 
 async function ArchiveContent() {
@@ -85,74 +82,58 @@ async function ArchiveContent() {
 
   return (
     <>
-      <nav
-        aria-label="Pilih tahun arsip"
-        className="mb-10 flex flex-wrap gap-2 border-b border-line pb-6"
-      >
-        {groups.map(({ year }) => (
-          <Link
-            className="inline-flex min-h-10 items-center rounded-md border border-line bg-surface px-3 font-mono text-small font-semibold text-ink no-underline hover:border-brand-accent-hover"
-            href={`#archive-${year}`}
-            key={year}
-          >
-            {year}
-          </Link>
-        ))}
+      <nav aria-label="Pilih tahun arsip" className="mb-8 border-b border-line pb-4">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {groups.map(({ year }) => (
+            <li key={year}>
+              <Link
+                className="inline-flex min-h-11 items-center text-ui text-ink-secondary underline underline-offset-4 hover:text-ink"
+                href={`#archive-${year}`}
+              >
+                {year}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      <div className="space-y-14">
+      <div>
         {groups.map(({ year, months }) => (
-          <section aria-labelledby={`archive-${year}`} key={year}>
-            <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
-              <h2
-                className="font-editorial text-h2 font-bold tracking-tight text-ink"
-                id={`archive-${year}`}
-              >
-                {year}.
-              </h2>
-              <p className="font-mono text-small text-ink-secondary">
+          <section
+            aria-labelledby={`archive-${year}`}
+            className="archive-year"
+            key={year}
+          >
+            <h2 className="archive-year__number numeric" id={`archive-${year}`}>
+              {year}
+            </h2>
+            <div>
+              <p className="mb-5 text-small text-ink-secondary">
                 {months.reduce((total, item) => total + item.posts.length, 0)}{" "}
                 tulisan
               </p>
-            </div>
-            <div className="mt-7 space-y-8">
-              {months.map(({ month, posts: monthPosts }) => (
-                <section
-                  aria-labelledby={`month-${year}-${month}`}
-                  className="grid gap-3 md:grid-cols-[180px_minmax(0,1fr)] md:gap-8"
-                  key={month}
-                >
-                  <h3
-                    className="font-mono text-ui font-semibold text-ink"
-                    id={`month-${year}-${month}`}
-                  >
-                    {monthLabel(month, year)}
-                  </h3>
-                  <ul className="divide-y divide-line border-t border-line">
-                    {monthPosts.map((post) => {
-                      const category = categories.find(
-                        (item) => item.slug === post.categorySlug,
-                      );
-                      return (
-                        <li key={post.id}>
-                          <Link
-                            className="grid gap-2 py-4 text-ink no-underline transition-colors hover:bg-surface/70 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-5"
-                            href={`/journal/${post.slug}`}
-                          >
-                            <span className="font-editorial text-h3 font-semibold leading-tight hover:underline hover:decoration-brand-accent hover:decoration-2 hover:underline-offset-4">
-                              {post.title}.
-                            </span>
-                            <span className="font-mono text-small text-ink-secondary sm:text-right">
-                              {formatDate(post.publishedAt)} ·{" "}
-                              {category?.name ?? "Jurnal"}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ))}
+              <div>
+                {months.map(({ month, posts: monthPosts }) => {
+                  const monthId = `archive-${year}-${String(month + 1).padStart(2, "0")}`;
+                  const monthDate = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+                  return (
+                    <section
+                      aria-labelledby={`${monthId}-title`}
+                      className="mb-8"
+                      id={monthId}
+                      key={month}
+                    >
+                      <h3
+                        className="mb-2 font-editorial text-h4 font-medium text-ink"
+                        id={`${monthId}-title`}
+                      >
+                        {formatMonthYear(monthDate)}
+                      </h3>
+                      <EntryIndex entries={monthPosts} showChapter />
+                    </section>
+                  );
+                })}
+              </div>
             </div>
           </section>
         ))}
@@ -161,18 +142,28 @@ async function ArchiveContent() {
   );
 }
 
-function ArchiveDataSkeleton() {
+function ArchiveContentSkeleton() {
   return (
     <LoadingRegion>
-      <div className="mb-10 flex gap-2 border-b border-line pb-6">
-        {[0, 1, 2].map((item) => (
-          <ArchiveRowSkeleton key={item} />
-        ))}
+      <div className="mb-8 flex gap-6 border-b border-line pb-4">
+        <Skeleton className="h-10 w-12" />
+        <Skeleton className="h-10 w-12" />
       </div>
-      <div className="max-w-3xl space-y-8">
-        <ArchiveRowSkeleton />
-        <ArchiveRowSkeleton />
-        <ArchiveRowSkeleton />
+      <div className="border-t border-line">
+        {[0, 1].map((year) => (
+          <div
+            className="grid grid-cols-[56px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[92px_minmax(0,1fr)] sm:gap-6"
+            key={year}
+          >
+            <Skeleton className="h-9 w-14" />
+            <div>
+              <Skeleton className="mb-5 h-3 w-24" />
+              <Skeleton className="mb-3 h-5 w-32" />
+              <ArchiveRowSkeleton />
+              <ArchiveRowSkeleton />
+            </div>
+          </div>
+        ))}
       </div>
     </LoadingRegion>
   );
@@ -182,12 +173,11 @@ export default function ArchivePage() {
   return (
     <main className="site-container min-h-[60vh] py-10 sm:py-12">
       <PageIntro
-        description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri tetap punya tautan permanen."
+        description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri memiliki tautan permanen."
         eyebrow="Kronologi"
-        path={String.raw`C:\Journal\Archive`}
         title="Arsip dari waktu ke waktu."
       />
-      <Suspense fallback={<ArchiveDataSkeleton />}>
+      <Suspense fallback={<ArchiveContentSkeleton />}>
         <ArchiveContent />
       </Suspense>
     </main>

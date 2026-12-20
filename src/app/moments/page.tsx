@@ -21,19 +21,20 @@ export const metadata: Metadata = {
 
 async function MomentsContent() {
   const moments = await getMoments();
+  const realMoments = moments.filter((moment) => !moment.isDemo);
 
-  if (moments.length === 0) {
+  if (realMoments.length === 0) {
     return (
       <EmptyState
-        description="Foto dan cerita singkat akan muncul di sini setelah ditambahkan."
-        href="/about"
-        linkLabel="Tentang Journal"
-        title="Belum ada momen."
+        description="Lembar kontak akan diisi saat foto momen yang sebenarnya tersedia."
+        href="/archive"
+        linkLabel="Buka arsip tulisan"
+        title="Belum ada foto untuk ditampilkan."
       />
     );
   }
 
-  return <MomentsGallery moments={moments} />;
+  return <MomentsGallery moments={realMoments} />;
 }
 
 export default function MomentsPage() {
@@ -41,9 +42,8 @@ export default function MomentsPage() {
     <main className="site-container min-h-[60vh] py-10 sm:py-12">
       <PageIntro
         description="Potongan kecil dari hari-hari, proyek, dan pengalaman yang ingin disimpan dalam konteksnya."
-        eyebrow="Visual diary"
-        path={String.raw`C:\Journal\Moments`}
-        title="Momen yang ingin disimpan."
+        eyebrow="Lembar kontak"
+        title="Potongan waktu."
       />
       <Suspense
         fallback={

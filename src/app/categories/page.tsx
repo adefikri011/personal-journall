@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CategoryFolderCard } from "@/components/content-cards";
+import { CategoryIndex } from "@/components/category-index";
 import { EmptyState } from "@/components/empty-state";
 import { PageIntro } from "@/components/page-intro";
-import {
-  CategoryGridSkeleton,
-  LoadingRegion,
-} from "@/components/skeletons";
+import { LoadingRegion, CategoryGridSkeleton } from "@/components/skeletons";
 import { getCategories, getPosts } from "@/lib/data/queries";
 
 export const metadata: Metadata = {
@@ -28,38 +25,24 @@ async function CategoryDirectory() {
   if (categories.length === 0) {
     return (
       <EmptyState
-        description="Folder kategori akan muncul setelah ditambahkan."
+        description="Bab akan muncul setelah ditambahkan."
         href="/journal"
         linkLabel="Jelajahi jurnal"
-        title="Belum ada kategori."
-        icon="folder"
+        title="Belum ada bab."
       />
     );
   }
 
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((category) => (
-        <CategoryFolderCard
-          category={category}
-          count={
-            posts.filter((post) => post.categorySlug === category.slug).length
-          }
-          key={category.slug}
-        />
-      ))}
-    </div>
-  );
+  return <CategoryIndex categories={categories} posts={posts} />;
 }
 
 export default function CategoriesPage() {
   return (
     <main className="site-container min-h-[60vh] py-10 sm:py-12">
       <PageIntro
-        description="Setiap folder memberi konteks pada tulisan tanpa membuat arsip terasa rumit."
-        eyebrow="Indeks topik"
-        path={String.raw`C:\Journal\Categories`}
-        title="Enam ruang untuk menemukan tulisan."
+        description="Enam bab memberi konteks pada tulisan dan membantu kamu menemukan catatan yang dicari."
+        eyebrow="Daftar isi"
+        title="Bab-bab Journal."
       />
       <Suspense
         fallback={
