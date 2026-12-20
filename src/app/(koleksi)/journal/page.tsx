@@ -3,7 +3,6 @@ import { CollectionExplorer } from "@/components/collection/collection-explorer"
 import { CollectionPageHeader } from "@/components/collection/page-header";
 import {
   hasCollectionQueryParams,
-  parseCollectionQuery,
   type CollectionSearchParams,
 } from "@/lib/collection-params";
 import { getCollectionCatalog } from "@/lib/data/queries";
@@ -32,19 +31,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function CollectionPage({
+export default function CollectionPage({
   searchParams,
 }: PageProps<"/journal">) {
-  const [params, catalog] = await Promise.all([
-    searchParams as Promise<CollectionSearchParams>,
-    getCollectionCatalog(),
-  ]);
-  const query = parseCollectionQuery(params);
+  const catalogPromise = getCollectionCatalog();
 
   return (
     <main className="collection-page" id="main">
-      <CollectionPageHeader catalog={catalog} />
-      <CollectionExplorer catalog={catalog} categorySlug="all" query={query} />
+      <CollectionPageHeader catalogPromise={catalogPromise} />
+      <CollectionExplorer
+        catalogPromise={catalogPromise}
+        categorySlug="all"
+        searchParams={searchParams as Promise<CollectionSearchParams>}
+      />
     </main>
   );
 }

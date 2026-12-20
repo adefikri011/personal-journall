@@ -1,19 +1,29 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { CSSProperties } from "react";
 import { Window } from "@/components/desk/window";
 import { getCategoryTint } from "@/components/desk/category-tints";
+import {
+  ChapterRailSkeleton,
+  CollectionDrawerSkeleton,
+  CollectionEntriesSkeleton,
+} from "@/components/desk/skeleton/page-skeletons";
 import { ChapterRail } from "@/components/collection/chapter-rail";
 import { CollectionControls } from "@/components/collection/collection-controls";
 import { MediaFigure } from "@/components/collection/media-figure";
 import { collectionHref } from "@/lib/collection-links";
 import type { CollectionCatalog, CollectionEntry } from "@/lib/data/queries";
-import type { CollectionQuery } from "@/lib/collection-params";
+import {
+  parseCollectionQuery,
+  type CollectionQuery,
+  type CollectionSearchParams,
+} from "@/lib/collection-params";
 import { formatDate } from "@/lib/formatters";
 
 type CollectionExplorerProps = {
-  catalog: CollectionCatalog;
+  catalogPromise: Promise<CollectionCatalog>;
   categorySlug: string;
-  query: CollectionQuery;
+  searchParams: Promise<CollectionSearchParams>;
 };
 
 function categoryName(catalog: CollectionCatalog, slug: string) {
@@ -209,11 +219,57 @@ function CollectionEmptyState({
   );
 }
 
-export function CollectionExplorer({
-  catalog,
+async function CollectionRailContent({
+  catalogPromise,
+  categorySlug,
+}: {
+  catalogPromise: Promise<CollectionCatalog>;
+  categorySlug: string;
+}) {
+  const catalog = await catalogPromise;
+  return (
+    <ChapterRail
+      activeSlug={categorySlug}
+      categories={catalog.categories}
+      facets={catalog.facets}
+    />
+  );
+}
+
+async function CollectionControlsContent({
+  catalogPromise,
+  categorySlug,
+  searchParams,
+}: CollectionExplorerProps) {
+  const [catalog, rawSearchParams] = await Promise.all([
+    catalogPromise,
+    searchParams,
+  ]);
+  const query = parseCollectionQuery(rawSearchParams);
+  const pathname =
+    categorySlug === "all" ? "/journal" : `/categories/${categorySlug}`;
+
+  return (
+    <CollectionControls
+      categorySlug={categorySlug}
+      categoryName={categoryName(catalog, categorySlug)}
+      facets={catalog.facets}
+      pathname={pathname}
+      query={query}
+    />
+  );
+}
+
+async function CollectionResultsContent({
+  catalogPromise,
   categorySlug,
   query,
-}: CollectionExplorerProps) {
+}: {
+  catalogPromise: Promise<CollectionCatalog>;
+  categorySlug: string;
+  query: CollectionQuery;
+}) {
+  const catalog = await catalogPromise;
   const categoryLabel = categoryName(catalog, categorySlug);
   const basePath =
     categorySlug === "all" ? "/journal" : `/categories/${categorySlug}`;
@@ -254,85 +310,124 @@ export function CollectionExplorer({
   const resultSummary = `${filteredEntries.length} entri - ${categoryLabel} - ${kindSummary}`;
 
   return (
+    <div className="collection-results">
+      <p aria-live="polite" className="sr-only">
+        {resultSummary}
+      </p>
+      {visibleEntries.length > 0 ? (
+        query.view === "galeri" ? (
+          <CollectionGallery entries={visibleEntries} />
+        ) : (
+          <CollectionList
+            categories={catalog.categories}
+            entries={visibleEntries}
+          />
+        )
+      ) : (
+        <CollectionEmptyState
+          catalog={catalog}
+          categorySlug={categorySlug}
+          query={query}
+        />
+      )}
+      {pageCount > 1 ? (
+        <nav aria-label="Halaman koleksi" className="collection-pagination">
+          <ul>
+            {page > 1 ? (
+              <li>
+                <Link
+                  className="collection-pagination__direction"
+                  href={collectionHref(basePath, query, { page: page - 1 })}
+                >
+                  Sebelumnya
+                </Link>
+              </li>
+            ) : null}
+            {Array.from({ length: pageCount }, (_, index) => {
+              const pageNumber = index + 1;
+              return (
+                <li key={pageNumber}>
+                  <Link
+                    aria-current={pageNumber === page ? "page" : undefined}
+                    href={collectionHref(basePath, query, {
+                      page: pageNumber,
+                    })}
+                  >
+                    {pageNumber}
+                  </Link>
+                </li>
+              );
+            })}
+            {page < pageCount ? (
+              <li>
+                <Link
+                  className="collection-pagination__direction"
+                  href={collectionHref(basePath, query, { page: page + 1 })}
+                >
+                  Berikutnya
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
+async function CollectionResultsForQuery({
+  catalogPromise,
+  categorySlug,
+  searchParams,
+}: CollectionExplorerProps) {
+  const rawSearchParams = await searchParams;
+  const query = parseCollectionQuery(rawSearchParams);
+
+  return (
+    <Suspense
+      fallback={<CollectionEntriesSkeleton />}
+      key={JSON.stringify(rawSearchParams)}
+    >
+      <CollectionResultsContent
+        catalogPromise={catalogPromise}
+        categorySlug={categorySlug}
+        query={query}
+      />
+    </Suspense>
+  );
+}
+
+export function CollectionExplorer({
+  catalogPromise,
+  categorySlug,
+  searchParams,
+}: CollectionExplorerProps) {
+  return (
     <>
       <h2 className="sr-only">Filter koleksi</h2>
       <div className="collection-workspace">
         <aside className="collection-chapter-aside">
-          <ChapterRail
-            activeSlug={categorySlug}
-            categories={catalog.categories}
-            facets={catalog.facets}
-          />
-        </aside>
-        <CollectionControls
-          categorySlug={categorySlug}
-          categoryName={categoryLabel}
-          facets={catalog.facets}
-          pathname={basePath}
-          query={query}
-        />
-        <div className="collection-results">
-          <p aria-live="polite" className="sr-only">
-            {resultSummary}
-          </p>
-          {visibleEntries.length > 0 ? (
-            query.view === "galeri" ? (
-              <CollectionGallery entries={visibleEntries} />
-            ) : (
-              <CollectionList
-                categories={catalog.categories}
-                entries={visibleEntries}
-              />
-            )
-          ) : (
-            <CollectionEmptyState
-              catalog={catalog}
+          <Suspense fallback={<ChapterRailSkeleton />}>
+            <CollectionRailContent
+              catalogPromise={catalogPromise}
               categorySlug={categorySlug}
-              query={query}
             />
-          )}
-          {pageCount > 1 ? (
-            <nav aria-label="Halaman koleksi" className="collection-pagination">
-              <ul>
-                {page > 1 ? (
-                  <li>
-                    <Link
-                      className="collection-pagination__direction"
-                      href={collectionHref(basePath, query, { page: page - 1 })}
-                    >
-                      Sebelumnya
-                    </Link>
-                  </li>
-                ) : null}
-                {Array.from({ length: pageCount }, (_, index) => {
-                  const pageNumber = index + 1;
-                  return (
-                    <li key={pageNumber}>
-                      <Link
-                        aria-current={pageNumber === page ? "page" : undefined}
-                        href={collectionHref(basePath, query, {
-                          page: pageNumber,
-                        })}
-                      >
-                        {pageNumber}
-                      </Link>
-                    </li>
-                  );
-                })}
-                {page < pageCount ? (
-                  <li>
-                    <Link
-                      className="collection-pagination__direction"
-                      href={collectionHref(basePath, query, { page: page + 1 })}
-                    >
-                      Berikutnya
-                    </Link>
-                  </li>
-                ) : null}
-              </ul>
-            </nav>
-          ) : null}
-        </div>
+          </Suspense>
+        </aside>
+        <Suspense fallback={<CollectionDrawerSkeleton />}>
+          <CollectionControlsContent
+            catalogPromise={catalogPromise}
+            categorySlug={categorySlug}
+            searchParams={searchParams}
+          />
+        </Suspense>
+        <Suspense fallback={<CollectionEntriesSkeleton />}>
+          <CollectionResultsForQuery
+            catalogPromise={catalogPromise}
+            categorySlug={categorySlug}
+            searchParams={searchParams}
+          />
+        </Suspense>
       </div>
     </>
   );

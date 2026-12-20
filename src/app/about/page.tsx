@@ -3,8 +3,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MilestoneTable } from "@/components/milestone-table";
 import { PageIntro } from "@/components/page-intro";
-import { LoadingRegion, Skeleton } from "@/components/skeletons";
+import {
+  SkeletonLine,
+  SkeletonRegion,
+} from "@/components/desk/skeleton";
 import { getCurrentFocus, getMilestones } from "@/lib/data/queries";
+import type { CurrentFocus, Milestone } from "@/lib/data/types";
 import { formatDate } from "@/lib/formatters";
 import { CONTACT_EMAIL, IS_DEMO_MODE } from "@/lib/site-config";
 
@@ -21,17 +25,107 @@ export const metadata: Metadata = {
   },
 };
 
-async function AboutContent() {
-  const [focus, milestones] = await Promise.all([
-    getCurrentFocus(),
-    getMilestones(),
-  ]);
+async function FocusContent({
+  focusPromise,
+}: {
+  focusPromise: Promise<CurrentFocus>;
+}) {
+  const focus = await focusPromise;
+
+  return (
+    <>
+      <p className="font-editorial text-h3 font-medium text-ink">
+        {focus.title}.
+      </p>
+      <p className="mt-3 text-ui leading-relaxed text-ink-secondary">
+        {focus.description}
+      </p>
+      <p className="numeric mt-4 text-small text-ink-secondary">
+        Diperbarui {formatDate(focus.updatedAt)}
+      </p>
+    </>
+  );
+}
+
+async function MilestoneDescription({
+  milestonesPromise,
+}: {
+  milestonesPromise: Promise<Milestone[]>;
+}) {
+  const milestones = await milestonesPromise;
   const visibleMilestones = milestones.filter(
     (milestone) => !milestone.isDemo || IS_DEMO_MODE,
   );
 
   return (
-    <>
+    <p className="text-ui leading-relaxed text-ink-secondary md:col-span-7 md:col-start-6">
+      {visibleMilestones.some((milestone) => milestone.isDemo)
+        ? "Contoh milestone ditandai sebagai fixture lokal."
+        : "Catatan yang ditampilkan berasal dari data milestone yang tersedia."}
+    </p>
+  );
+}
+
+async function MilestoneTableContent({
+  milestonesPromise,
+}: {
+  milestonesPromise: Promise<Milestone[]>;
+}) {
+  const milestones = await milestonesPromise;
+  const visibleMilestones = milestones.filter(
+    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
+  );
+
+  return visibleMilestones.length > 0 ? (
+    <MilestoneTable milestones={visibleMilestones} />
+  ) : (
+    <p className="text-ui text-ink-secondary">
+      Belum ada milestone untuk ditampilkan.
+    </p>
+  );
+}
+
+function AboutDataSkeleton({ className = "" }: { className?: string }) {
+  return (
+    <SkeletonRegion
+      className={`desk-skeleton-about-fragment ${className}`.trim()}
+    >
+      <div className="desk-skeleton-about__lines">
+        <SkeletonLine />
+        <SkeletonLine />
+        <SkeletonLine />
+        <SkeletonLine />
+      </div>
+    </SkeletonRegion>
+  );
+}
+
+function MilestoneTableSkeleton() {
+  return (
+    <SkeletonRegion className="desk-skeleton-about-table">
+      {[0, 1, 2, 3].map((row) => (
+        <div className="desk-skeleton-about-table__row" key={row}>
+          <SkeletonLine />
+          <SkeletonLine />
+          <SkeletonLine />
+        </div>
+      ))}
+    </SkeletonRegion>
+  );
+}
+
+export default function AboutPage() {
+  const focusPromise = getCurrentFocus();
+  const milestonesPromise = getMilestones();
+
+  return (
+    <main className="site-container page-loading-shell py-10 sm:py-12">
+      <PageIntro
+        description="Tentang ruang ini, hal-hal yang disimpan, dan fokus yang sedang dirawat."
+        eyebrow="Tentang Journal"
+        title="Sebuah ruang untuk terus belajar."
+      />
+
       <section className="grid gap-8 border-t border-line py-8 md:grid-cols-12 md:gap-10">
         <div className="md:col-span-4">
           <p className="section-eyebrow">01 / Cerita</p>
@@ -49,10 +143,7 @@ async function AboutContent() {
             sengaja tidak memakai identitas atau cerita pengganti.
           </p>
           <p className="mt-6">
-            <Link
-              className="action-text"
-              href="/journal"
-            >
+            <Link className="action-text" href="/journal">
               Baca tulisan
             </Link>
           </p>
@@ -74,15 +165,9 @@ async function AboutContent() {
           </h2>
         </div>
         <div className="md:col-span-7 md:col-start-6">
-          <p className="font-editorial text-h3 font-medium text-ink">
-            {focus.title}.
-          </p>
-          <p className="mt-3 text-ui leading-relaxed text-ink-secondary">
-            {focus.description}
-          </p>
-          <p className="numeric mt-4 text-small text-ink-secondary">
-            Diperbarui {formatDate(focus.updatedAt)}
-          </p>
+          <Suspense fallback={<AboutDataSkeleton />}>
+            <FocusContent focusPromise={focusPromise} />
+          </Suspense>
         </div>
       </section>
 
@@ -97,19 +182,17 @@ async function AboutContent() {
           >
             Perjalanan yang tercatat.
           </h2>
-          <p className="text-ui leading-relaxed text-ink-secondary md:col-span-7 md:col-start-6">
-            {visibleMilestones.some((milestone) => milestone.isDemo)
-              ? "Contoh milestone ditandai sebagai fixture lokal."
-              : "Catatan yang ditampilkan berasal dari data milestone yang tersedia."}
-          </p>
+          <Suspense
+            fallback={
+              <AboutDataSkeleton className="md:col-span-7 md:col-start-6" />
+            }
+          >
+            <MilestoneDescription milestonesPromise={milestonesPromise} />
+          </Suspense>
         </div>
-        {visibleMilestones.length > 0 ? (
-          <MilestoneTable milestones={visibleMilestones} />
-        ) : (
-          <p className="text-ui text-ink-secondary">
-            Belum ada milestone untuk ditampilkan.
-          </p>
-        )}
+        <Suspense fallback={<MilestoneTableSkeleton />}>
+          <MilestoneTableContent milestonesPromise={milestonesPromise} />
+        </Suspense>
       </section>
 
       <section
@@ -147,10 +230,7 @@ async function AboutContent() {
         </div>
         <div className="md:col-span-4 md:justify-self-end">
           {CONTACT_EMAIL ? (
-            <Link
-              className="action-primary"
-              href={`mailto:${CONTACT_EMAIL}`}
-            >
+            <Link className="action-primary" href={`mailto:${CONTACT_EMAIL}`}>
               Hubungi saya
             </Link>
           ) : (
@@ -160,39 +240,6 @@ async function AboutContent() {
           )}
         </div>
       </section>
-    </>
-  );
-}
-
-function AboutSkeleton() {
-  return (
-    <LoadingRegion>
-      {[0, 1, 2, 3].map((section) => (
-        <div className="grid gap-6 border-t border-line py-8 md:grid-cols-12" key={section}>
-          <Skeleton className="h-8 w-3/4 md:col-span-4" />
-          <div className="space-y-3 md:col-span-7 md:col-start-6">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-4/5" />
-          </div>
-        </div>
-      ))}
-    </LoadingRegion>
-  );
-}
-
-export default function AboutPage() {
-  return (
-    <main className="site-container min-h-[60vh] py-10 sm:py-12">
-      <div>
-        <PageIntro
-          description="Tentang ruang ini, hal-hal yang disimpan, dan fokus yang sedang dirawat."
-          eyebrow="Tentang Journal"
-          title="Sebuah ruang untuk terus belajar."
-        />
-      </div>
-      <Suspense fallback={<AboutSkeleton />}>
-        <AboutContent />
-      </Suspense>
     </main>
   );
 }

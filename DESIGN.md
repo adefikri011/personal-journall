@@ -848,3 +848,26 @@ Scrolling is a core part of the reading experience and must remain native, predi
     and keep pagination links crawlable. Videos use posters, native
     controls, `preload="none"`, and no autoplay only when an actual
     approved source exists.
+
+## 27. Public loading states
+
+-   Keep static page titles, labels, introductions, and section headings
+    in the initial response. A skeleton must not replace text that can
+    render without data.
+-   Stream data-backed sections independently with Server Components and
+    `Suspense`. On Koleksi query changes, key the results boundary from
+    the serialized `searchParams`; do not key the page shell or controls.
+-   Use the shared primitives in `src/components/desk/skeleton/`.
+    Skeletons follow the real page container, columns, rows, and media
+    ratios; use the existing `--color-line` token for their flat shapes.
+-   Skeletons are static: no shimmer, pulse, gradient, or repeated
+    animation. A loading region may fade in once after a 200ms delay
+    (`120ms` duration). With reduced motion, keep the 200ms delay and
+    reduce the fade to `1ms`.
+-   Use `role="status"` with the screen-reader text `Memuat halaman...`.
+    Mark decorative shapes `aria-hidden="true"` and keep skeleton
+    content non-interactive.
+-   Reserve the real layout's space while data streams. Full-page loading
+    regions should be at least `70svh` and long enough to keep the footer
+    below the viewport; section fallbacks should match their loaded
+    section rather than use a generic page skeleton.

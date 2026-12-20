@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { CollectionCatalog } from "@/lib/data/queries";
 import type { JournalCategory } from "@/lib/data/types";
 import { getCategoryTint } from "@/components/desk/category-tints";
 import { FolderIcon } from "@/components/desk/folder-icon";
 import { Window } from "@/components/desk/window";
+import {
+  SkeletonLine,
+  SkeletonRegion,
+} from "@/components/desk/skeleton";
 import { formatDate } from "@/lib/formatters";
 
 function kindStatus(catalog: CollectionCatalog, total: number) {
@@ -16,16 +21,56 @@ function kindStatus(catalog: CollectionCatalog, total: number) {
   );
 }
 
-export function CollectionPageHeader({
-  catalog,
+function StatusSkeleton() {
+  return (
+    <SkeletonRegion as="span" className="desk-skeleton-inline-status">
+      <SkeletonLine />
+    </SkeletonRegion>
+  );
+}
+
+async function CollectionHeaderStatus({
+  catalogPromise,
 }: {
-  catalog: CollectionCatalog;
+  catalogPromise: Promise<CollectionCatalog>;
 }) {
+  const catalog = await catalogPromise;
   const latestDate = Object.values(catalog.facets.latestDateByCategory)
     .filter((date): date is string => Boolean(date))
     .sort()
     .at(-1);
 
+  return (
+    <>
+      {kindStatus(catalog, catalog.facets.totalEntries)}
+      {latestDate ? (
+        <>
+          {" "}
+          · diperbarui{" "}
+          <time dateTime={latestDate}>{formatDate(latestDate)}</time>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+async function CategoryHeaderStatus({
+  catalogPromise,
+  categorySlug,
+}: {
+  catalogPromise: Promise<CollectionCatalog>;
+  categorySlug: string;
+}) {
+  const catalog = await catalogPromise;
+  const total = catalog.facets.categoryCounts[categorySlug] ?? 0;
+  return kindStatus(catalog, total);
+}
+
+export function CollectionPageHeader({
+  catalogPromise,
+}: {
+  catalogPromise: Promise<CollectionCatalog>;
+}) {
   return (
     <header className="collection-page-header">
       <p className="collection-page-header__eyebrow">koleksi /</p>
@@ -36,14 +81,9 @@ export function CollectionPageHeader({
         Telusuri artikel, foto, dan video berdasarkan bab atau format.
       </p>
       <p className="collection-page-header__status">
-        {kindStatus(catalog, catalog.facets.totalEntries)}
-        {latestDate ? (
-          <>
-            {" "}
-            · diperbarui{" "}
-            <time dateTime={latestDate}>{formatDate(latestDate)}</time>
-          </>
-        ) : null}
+        <Suspense fallback={<StatusSkeleton />}>
+          <CollectionHeaderStatus catalogPromise={catalogPromise} />
+        </Suspense>
       </p>
     </header>
   );
@@ -51,12 +91,11 @@ export function CollectionPageHeader({
 
 export function CategoryPageHeader({
   category,
-  catalog,
+  catalogPromise,
 }: {
   category: JournalCategory;
-  catalog: CollectionCatalog;
+  catalogPromise: Promise<CollectionCatalog>;
 }) {
-  const total = catalog.facets.categoryCounts[category.slug] ?? 0;
   const tint = getCategoryTint(category.slug);
 
   return (
@@ -73,7 +112,14 @@ export function CategoryPageHeader({
       <Window
         className="collection-category-window"
         headingLevel={null}
-        status={kindStatus(catalog, total)}
+        status={
+          <Suspense fallback={<StatusSkeleton />}>
+            <CategoryHeaderStatus
+              catalogPromise={catalogPromise}
+              categorySlug={category.slug}
+            />
+          </Suspense>
+        }
         tint={tint}
         title={`koleksi / ${category.slug}`}
         titleText="ink"

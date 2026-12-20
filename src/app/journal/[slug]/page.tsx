@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { EntryIndex } from "@/components/entry-index";
-import { ArticleSkeleton } from "@/components/skeletons";
+import { ArticlePageSkeleton } from "@/components/desk/skeleton/page-skeletons";
 import { categories, posts } from "@/lib/data/mock-data";
 import { getPostBySlug, getPosts } from "@/lib/data/queries";
 import { formatLongDate } from "@/lib/formatters";
@@ -262,12 +262,19 @@ export default async function ArticlePage(
   props: PageProps<"/journal/[slug]">,
 ) {
   const { slug } = await props.params;
-  if (!posts.some((post) => post.slug === slug)) {
+  const knownPost = posts.find((post) => post.slug === slug);
+  if (!knownPost) {
     notFound();
   }
 
   return (
-    <Suspense fallback={<ArticleSkeleton />}>
+    <Suspense
+      fallback={
+        <ArticlePageSkeleton
+          hasCover={!knownPost.isDemo && Boolean(knownPost.coverImage)}
+        />
+      }
+    >
       <ArticleContent params={props.params} />
     </Suspense>
   );

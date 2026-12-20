@@ -17,9 +17,10 @@ import { useEffect, useRef, useState } from "react";
 const navigation = [
   { href: "/", label: "Beranda", Icon: Home },
   { href: "/journal", label: "Koleksi", Icon: BookOpen },
-  { href: "/archive", label: "Arsip", Icon: Archive },
   { href: "/jejak", label: "Jejak", Icon: Footprints },
   { href: "/about", label: "Tentang", Icon: UserRound },
+  { href: "/archive", label: "Arsip", Icon: Archive },
+
 ];
 
 const compactNavigation = navigation.slice(0, 4);

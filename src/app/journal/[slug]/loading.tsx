@@ -1,5 +1,5 @@
-import { ArticleSkeleton } from "@/components/skeletons";
+import { ArticlePageSkeleton } from "@/components/desk/skeleton/page-skeletons";
 
 export default function Loading() {
-  return <ArticleSkeleton />;
+  return <ArticlePageSkeleton />;
 }

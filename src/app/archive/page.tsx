@@ -5,11 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { EntryIndex } from "@/components/entry-index";
 import { PageIntro } from "@/components/page-intro";
 import { Window } from "@/components/desk/window";
-import {
-  ArchiveRowSkeleton,
-  LoadingRegion,
-  Skeleton,
-} from "@/components/skeletons";
+import { ArchiveTreeSkeleton } from "@/components/desk/skeleton/page-skeletons";
 import { getPosts } from "@/lib/data/queries";
 import type { JournalPost } from "@/lib/data/types";
 import { formatMonthYear, getUtcMonth, getUtcYear } from "@/lib/formatters";
@@ -149,36 +145,9 @@ async function ArchiveContent() {
   );
 }
 
-function ArchiveContentSkeleton() {
-  return (
-    <LoadingRegion>
-      <div className="mb-8 flex gap-6 border-b border-line pb-4">
-        <Skeleton className="h-10 w-12" />
-        <Skeleton className="h-10 w-12" />
-      </div>
-      <div className="border-t border-line">
-        {[0, 1].map((year) => (
-          <div
-            className="grid grid-cols-[56px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[92px_minmax(0,1fr)] sm:gap-6"
-            key={year}
-          >
-            <Skeleton className="h-9 w-14" />
-            <div>
-              <Skeleton className="mb-5 h-3 w-24" />
-              <Skeleton className="mb-3 h-5 w-32" />
-              <ArchiveRowSkeleton />
-              <ArchiveRowSkeleton />
-            </div>
-          </div>
-        ))}
-      </div>
-    </LoadingRegion>
-  );
-}
-
 export default function ArchivePage() {
   return (
-    <main className="site-container min-h-[60vh] py-10 sm:py-12">
+    <main className="site-container page-loading-shell py-10 sm:py-12">
       <div>
         <PageIntro
           description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri memiliki tautan permanen."
@@ -186,7 +155,7 @@ export default function ArchivePage() {
           title="Arsip dari waktu ke waktu."
         />
       </div>
-      <Suspense fallback={<ArchiveContentSkeleton />}>
+      <Suspense fallback={<ArchiveTreeSkeleton />}>
         <ArchiveContent />
       </Suspense>
     </main>

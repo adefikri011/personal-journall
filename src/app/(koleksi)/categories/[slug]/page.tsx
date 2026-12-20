@@ -4,7 +4,6 @@ import { CollectionExplorer } from "@/components/collection/collection-explorer"
 import { CategoryPageHeader } from "@/components/collection/page-header";
 import {
   hasCollectionQueryParams,
-  parseCollectionQuery,
   type CollectionSearchParams,
 } from "@/lib/collection-params";
 import { getCollectionCatalog } from "@/lib/data/queries";
@@ -54,15 +53,11 @@ export default async function CategoryCollectionPage({
   params,
   searchParams,
 }: PageProps<"/categories/[slug]">) {
-  const [{ slug }, rawSearchParams] = await Promise.all([
-    params,
-    searchParams as Promise<CollectionSearchParams>,
-  ]);
+  const { slug } = await params;
   const category = categories.find((item) => item.slug === slug);
   if (!category) notFound();
 
-  const catalog = await getCollectionCatalog(slug);
-  const query = parseCollectionQuery(rawSearchParams);
+  const catalogPromise = getCollectionCatalog(slug);
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -90,11 +85,14 @@ export default async function CategoryCollectionPage({
         }}
         type="application/ld+json"
       />
-      <CategoryPageHeader category={category} catalog={catalog} />
+      <CategoryPageHeader
+        catalogPromise={catalogPromise}
+        category={category}
+      />
       <CollectionExplorer
-        catalog={catalog}
+        catalogPromise={catalogPromise}
         categorySlug={category.slug}
-        query={query}
+        searchParams={searchParams as Promise<CollectionSearchParams>}
       />
     </main>
   );
