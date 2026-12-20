@@ -67,20 +67,43 @@ approves a specific use:
 
 ### Owner-approved visual exceptions
 
-The owner has approved these exceptions only for the homepage "Meja Kerja"
-concept and its shared navigation/footer styling:
+The owner has approved these exceptions only for the homepage "Meja Kerja",
+the combined Jejak page, the Koleksi chapter rail, and shared
+navigation/footer styling:
 
 -   Window components may use a 2px ink border and a hard, unblurred ink
     shadow (4px desktop, 3px mobile).
 -   Moments photo windows may use static rotations no larger than 2
     degrees at viewports 768px and wider.
+-   Jejak photo clusters may use static rotations no larger than 2 degrees
+    at viewports 768px and wider. They remain straight on mobile.
 -   Category folders may use the six documented tints, always alongside
     visible category labels and ink text.
 -   Wallpaper sections may use a subtle 1px dot pattern made with CSS
     `background-image`.
+-   Only the Koleksi Rel Bab may use the approved pocket interaction:
+    opening/closing animates its items with transform and opacity, and its
+    own height with `grid-template-rows`. Opening lasts at most 380ms;
+    closing lasts at most 260ms. A desktop rail may animate once on first
+    load. Run these animations only with
+    `prefers-reduced-motion: no-preference`; with reduced motion, the
+    interaction remains immediate and functional. Do not apply this
+    exception to other collection controls or content.
 
 These exceptions do not permit gradients, blur, floating decoration,
 continuous motion, or similar patterns elsewhere.
+
+The owner requires scroll-driven effects to preserve readability. The
+previous content reveal, clipping, and parallax treatment is disabled. Text
+and media must remain fully visible and crisp at every scroll position. Do not
+animate content opacity, filters, clipping, parallax, or transforms in
+response to vertical scrolling.
+Only the Jejak timeline spine/node decoration and thin reading-progress
+indicator may use native scroll timelines, gated by
+`prefers-reduced-motion: no-preference`. Do not add JS scroll listeners, and
+preserve native scrolling, history, and restoration. Only the Jejak
+horizontal photo strip may use proximity snapping. One IntersectionObserver
+is permitted for the active month link in Jejak; it must not animate content.
 
 ### Required design behavior
 

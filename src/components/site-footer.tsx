@@ -4,11 +4,9 @@ import { categories } from "@/lib/data/mock-data";
 import { getCategoryTint } from "@/components/desk/category-tints";
 
 const siteLinks = [
-  { href: "/journal", label: "Jurnal" },
-  { href: "/categories", label: "Kategori" },
+  { href: "/journal", label: "Koleksi" },
   { href: "/archive", label: "Arsip" },
-  { href: "/milestones", label: "Milestones" },
-  { href: "/moments", label: "Moments" },
+  { href: "/jejak", label: "Jejak" },
   { href: "/about", label: "Tentang" },
 ];
 

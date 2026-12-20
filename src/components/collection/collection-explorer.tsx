@@ -1,0 +1,339 @@
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { Window } from "@/components/desk/window";
+import { getCategoryTint } from "@/components/desk/category-tints";
+import { ChapterRail } from "@/components/collection/chapter-rail";
+import { CollectionControls } from "@/components/collection/collection-controls";
+import { MediaFigure } from "@/components/collection/media-figure";
+import { collectionHref } from "@/lib/collection-links";
+import type { CollectionCatalog, CollectionEntry } from "@/lib/data/queries";
+import type { CollectionQuery } from "@/lib/collection-params";
+import { formatDate } from "@/lib/formatters";
+
+type CollectionExplorerProps = {
+  catalog: CollectionCatalog;
+  categorySlug: string;
+  query: CollectionQuery;
+};
+
+function categoryName(catalog: CollectionCatalog, slug: string) {
+  return (
+    catalog.categories.find((category) => category.slug === slug)?.name ??
+    "Semua bab"
+  );
+}
+
+function entryMetric(entry: CollectionEntry) {
+  if (entry.kind === "foto") {
+    return `${entry.gallery?.length ?? 0} foto`;
+  }
+
+  if (entry.kind === "video") {
+    const seconds = entry.video?.durationSeconds;
+    if (seconds === undefined) return "durasi belum dicatat";
+    const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    return `${entry.video?.isDemoDuration ? "durasi contoh " : ""}${duration}`;
+  }
+
+  return `${entry.readTime} menit baca`;
+}
+
+function entryMedia(entry: CollectionEntry) {
+  if (entry.kind === "video" && entry.video) {
+    return <MediaFigure media={entry.video} mode="preview" />;
+  }
+
+  if (entry.kind === "foto" && entry.gallery?.[0]) {
+    return <MediaFigure media={entry.gallery[0]} mode="preview" />;
+  }
+
+  return null;
+}
+
+function CollectionList({
+  entries,
+  categories,
+}: {
+  entries: CollectionEntry[];
+  categories: CollectionCatalog["categories"];
+}) {
+  return (
+    <ol className="collection-entry-list">
+      {entries.map((entry) => {
+        const tint = getCategoryTint(entry.categorySlug);
+        const media = entryMedia(entry);
+        const fileName = entry.fileName.slice(entry.number.length + 1);
+
+        return (
+          <li className="collection-entry" key={entry.id}>
+            <Link
+              className={`collection-entry__link${media ? " has-media" : ""}`}
+              href={`/journal/${entry.slug}`}
+            >
+              <span className="collection-entry__number">{entry.number}</span>
+              <span className="collection-entry__file">
+                <span className="collection-entry__filename">{fileName}</span>
+              </span>
+              <div className="collection-entry__copy">
+                <h3 className="collection-entry__title">{entry.title}</h3>
+                <span className="collection-entry__excerpt">{entry.excerpt}</span>
+                <span className="collection-entry__metadata">
+                  <span
+                    className="collection-entry__category"
+                    style={{ "--category-tint": tint } as CSSProperties}
+                  >
+                    <span aria-hidden="true" />
+                    {categories.find(
+                      (category) => category.slug === entry.categorySlug,
+                    )?.name ?? "Tanpa bab"}
+                  </span>
+                  <time dateTime={entry.publishedAt}>
+                    {formatDate(entry.publishedAt)}
+                  </time>
+                  <span>{entryMetric(entry)}</span>
+                </span>
+              </div>
+              {media ? (
+                <div
+                  className="collection-entry__media"
+                  data-kind={entry.kind}
+                >
+                  {media}
+                </div>
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function CollectionGallery({ entries }: { entries: CollectionEntry[] }) {
+  return (
+    <ul className="collection-gallery">
+      {entries.map((entry) => {
+        const media = entryMedia(entry);
+
+        if (!media) {
+          return (
+            <li key={entry.id}>
+              <Link
+                className="collection-gallery-text"
+                href={`/journal/${entry.slug}`}
+              >
+                <span className="collection-gallery-text__filename">
+                  {entry.fileName}
+                </span>
+                <span className="collection-gallery-text__title">
+                  {entry.title}
+                </span>
+                <span>{entry.excerpt}</span>
+                <time dateTime={entry.publishedAt}>
+                  {formatDate(entry.publishedAt)}
+                </time>
+              </Link>
+            </li>
+          );
+        }
+
+        return (
+          <li key={entry.id}>
+            <Link
+              aria-label={`${entry.fileName}: ${entry.title}`}
+              className="collection-gallery-link"
+              href={`/journal/${entry.slug}`}
+            >
+              <Window
+                className="collection-gallery-window"
+                headingLevel={null}
+                status={`${entry.kind} · ${formatDate(entry.publishedAt)}`}
+                title={entry.fileName}
+              >
+                <div className="collection-gallery-media">{media}</div>
+              </Window>
+              <span className="collection-gallery-caption">
+                <strong>{entry.title}</strong>
+                <time dateTime={entry.publishedAt}>
+                  {formatDate(entry.publishedAt)}
+                </time>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CollectionEmptyState({
+  categorySlug,
+  catalog,
+  query,
+}: {
+  categorySlug: string;
+  catalog: CollectionCatalog;
+  query: CollectionQuery;
+}) {
+  const categoryLinks = catalog.categories
+    .filter((category) => category.slug !== categorySlug)
+    .filter((category) => (catalog.facets.categoryCounts[category.slug] ?? 0) > 0);
+
+  return (
+    <Window
+      className="collection-empty-window"
+      headingLevel={null}
+      title="koleksi / (kosong)"
+    >
+      <div className="collection-empty">
+        <p>Tidak ada entri yang cocok dengan pilihan ini.</p>
+        <Link href="/journal">Hapus semua filter</Link>
+        {categoryLinks.length > 0 ? (
+          <nav aria-label="Bab lain yang memiliki entri">
+            <ul>
+              {categoryLinks.map((category) => (
+                <li key={category.slug}>
+                  <Link href={`/categories/${category.slug}`}>
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+        <span className="sr-only">
+          {query.query ? `Kata kunci: ${query.query}` : ""}
+        </span>
+      </div>
+    </Window>
+  );
+}
+
+export function CollectionExplorer({
+  catalog,
+  categorySlug,
+  query,
+}: CollectionExplorerProps) {
+  const categoryLabel = categoryName(catalog, categorySlug);
+  const basePath =
+    categorySlug === "all" ? "/journal" : `/categories/${categorySlug}`;
+  const normalizedQuery = query.query.toLocaleLowerCase("id-ID");
+  const filteredEntries = catalog.entries
+    .filter((entry) => categorySlug === "all" || entry.categorySlug === categorySlug)
+    .filter((entry) => !query.kind || entry.kind === query.kind)
+    .filter((entry) => {
+      if (!normalizedQuery) return true;
+      const chapter = categoryName(catalog, entry.categorySlug);
+      return [
+        entry.title,
+        entry.excerpt,
+        entry.fileName,
+        chapter,
+        ...entry.tags,
+      ]
+        .join(" ")
+        .toLocaleLowerCase("id-ID")
+        .includes(normalizedQuery);
+    })
+    .sort((first, second) => {
+      const order = first.publishedAt.localeCompare(second.publishedAt);
+      return query.sort === "terlama"
+        ? order || first.slug.localeCompare(second.slug)
+        : -order || first.slug.localeCompare(second.slug);
+    });
+  const pageSize = query.view === "galeri" ? 24 : 12;
+  const pageCount = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
+  const page = Math.min(query.page, pageCount);
+  const visibleEntries = filteredEntries.slice(
+    (page - 1) * pageSize,
+    page * pageSize,
+  );
+  const kindSummary = query.kind
+    ? query.kind
+    : "semua format";
+  const resultSummary = `${filteredEntries.length} entri - ${categoryLabel} - ${kindSummary}`;
+
+  return (
+    <>
+      <h2 className="sr-only">Filter koleksi</h2>
+      <div className="collection-workspace">
+        <aside className="collection-chapter-aside">
+          <ChapterRail
+            activeSlug={categorySlug}
+            categories={catalog.categories}
+            facets={catalog.facets}
+          />
+        </aside>
+        <CollectionControls
+          categorySlug={categorySlug}
+          categoryName={categoryLabel}
+          facets={catalog.facets}
+          pathname={basePath}
+          query={query}
+        />
+        <div className="collection-results">
+          <p aria-live="polite" className="sr-only">
+            {resultSummary}
+          </p>
+          {visibleEntries.length > 0 ? (
+            query.view === "galeri" ? (
+              <CollectionGallery entries={visibleEntries} />
+            ) : (
+              <CollectionList
+                categories={catalog.categories}
+                entries={visibleEntries}
+              />
+            )
+          ) : (
+            <CollectionEmptyState
+              catalog={catalog}
+              categorySlug={categorySlug}
+              query={query}
+            />
+          )}
+          {pageCount > 1 ? (
+            <nav aria-label="Halaman koleksi" className="collection-pagination">
+              <ul>
+                {page > 1 ? (
+                  <li>
+                    <Link
+                      className="collection-pagination__direction"
+                      href={collectionHref(basePath, query, { page: page - 1 })}
+                    >
+                      Sebelumnya
+                    </Link>
+                  </li>
+                ) : null}
+                {Array.from({ length: pageCount }, (_, index) => {
+                  const pageNumber = index + 1;
+                  return (
+                    <li key={pageNumber}>
+                      <Link
+                        aria-current={pageNumber === page ? "page" : undefined}
+                        href={collectionHref(basePath, query, {
+                          page: pageNumber,
+                        })}
+                      >
+                        {pageNumber}
+                      </Link>
+                    </li>
+                  );
+                })}
+                {page < pageCount ? (
+                  <li>
+                    <Link
+                      className="collection-pagination__direction"
+                      href={collectionHref(basePath, query, { page: page + 1 })}
+                    >
+                      Berikutnya
+                    </Link>
+                  </li>
+                ) : null}
+              </ul>
+            </nav>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

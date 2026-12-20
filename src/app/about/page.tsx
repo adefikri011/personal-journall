@@ -6,7 +6,7 @@ import { PageIntro } from "@/components/page-intro";
 import { LoadingRegion, Skeleton } from "@/components/skeletons";
 import { getCurrentFocus, getMilestones } from "@/lib/data/queries";
 import { formatDate } from "@/lib/formatters";
-import { CONTACT_EMAIL } from "@/lib/site-config";
+import { CONTACT_EMAIL, IS_DEMO_MODE } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Tentang",
@@ -26,6 +26,9 @@ async function AboutContent() {
     getCurrentFocus(),
     getMilestones(),
   ]);
+  const visibleMilestones = milestones.filter(
+    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
+  );
 
   return (
     <>
@@ -95,11 +98,18 @@ async function AboutContent() {
             Perjalanan yang tercatat.
           </h2>
           <p className="text-ui leading-relaxed text-ink-secondary md:col-span-7 md:col-start-6">
-            Milestones ditampilkan sebagai fixture lokal sampai catatan nyata
-            menggantikannya.
+            {visibleMilestones.some((milestone) => milestone.isDemo)
+              ? "Contoh milestone ditandai sebagai fixture lokal."
+              : "Catatan yang ditampilkan berasal dari data milestone yang tersedia."}
           </p>
         </div>
-        <MilestoneTable milestones={milestones} />
+        {visibleMilestones.length > 0 ? (
+          <MilestoneTable milestones={visibleMilestones} />
+        ) : (
+          <p className="text-ui text-ink-secondary">
+            Belum ada milestone untuk ditampilkan.
+          </p>
+        )}
       </section>
 
       <section
@@ -173,11 +183,13 @@ function AboutSkeleton() {
 export default function AboutPage() {
   return (
     <main className="site-container min-h-[60vh] py-10 sm:py-12">
-      <PageIntro
-        description="Tentang ruang ini, hal-hal yang disimpan, dan fokus yang sedang dirawat."
-        eyebrow="Tentang Journal"
-        title="Sebuah ruang untuk terus belajar."
-      />
+      <div>
+        <PageIntro
+          description="Tentang ruang ini, hal-hal yang disimpan, dan fokus yang sedang dirawat."
+          eyebrow="Tentang Journal"
+          title="Sebuah ruang untuk terus belajar."
+        />
+      </div>
       <Suspense fallback={<AboutSkeleton />}>
         <AboutContent />
       </Suspense>

@@ -42,8 +42,7 @@ been replaced with real content. Do not disable it to publish the fixtures.
 - `/journal` and `/journal/[slug]` — journal index and article pages
 - `/categories` and `/categories/[slug]` — category directory and entries
 - `/archive` — year/month archive
-- `/milestones` — milestones
-- `/moments` — photo moments with keyboard-accessible lightbox
+- `/jejak` — monthly timeline combining milestones and photo moments
 - `/about` — about and contact
 
 ## Quality checks

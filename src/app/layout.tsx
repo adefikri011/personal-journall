@@ -5,6 +5,7 @@ import {
   Newsreader,
 } from "next/font/google";
 import { DemoNotice } from "@/components/demo-notice";
+import { ScrollProgress } from "@/components/scroll-progress";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
@@ -79,8 +80,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       className={`${bricolage.variable} ${jetBrainsMono.variable} ${newsreader.variable} min-h-full antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body className="public-body min-h-full bg-background font-sans text-foreground">
+        <ScrollProgress />
         {IS_DEMO_MODE ? <DemoNotice /> : null}
         <SiteHeader />
         {children}

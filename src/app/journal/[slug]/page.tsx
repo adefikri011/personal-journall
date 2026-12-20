@@ -142,7 +142,7 @@ async function ArticleContent({
               className="text-small text-ink-secondary underline underline-offset-4"
               href="/journal"
             >
-              Jurnal
+              Koleksi
             </Link>
           </nav>
           <header>
@@ -171,7 +171,7 @@ async function ArticleContent({
 
           {hasCover ? (
             <figure className="article-cover">
-              <div className="article-cover__image">
+              <div className="article-cover__image media-frame">
                 <Image
                   alt={post.coverImageAlt}
                   className="object-cover"

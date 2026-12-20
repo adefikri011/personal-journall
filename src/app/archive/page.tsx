@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { EntryIndex } from "@/components/entry-index";
 import { PageIntro } from "@/components/page-intro";
+import { Window } from "@/components/desk/window";
 import {
   ArchiveRowSkeleton,
   LoadingRegion,
@@ -81,6 +82,11 @@ async function ArchiveContent() {
   const groups = groupByYearAndMonth(posts);
 
   return (
+    <Window
+    className="archive-tree-window"
+    headingLevel={2}
+    title="arsip /"
+    >
     <>
       <nav aria-label="Pilih tahun arsip" className="mb-8 border-b border-line pb-4">
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
@@ -104,9 +110,9 @@ async function ArchiveContent() {
             className="archive-year"
             key={year}
           >
-            <h2 className="archive-year__number numeric" id={`archive-${year}`}>
+            <h3 className="archive-year__number numeric" id={`archive-${year}`}>
               {year}
-            </h2>
+            </h3>
             <div>
               <p className="mb-5 text-small text-ink-secondary">
                 {months.reduce((total, item) => total + item.posts.length, 0)}{" "}
@@ -123,12 +129,12 @@ async function ArchiveContent() {
                       id={monthId}
                       key={month}
                     >
-                      <h3
+                      <h4
                         className="mb-2 font-editorial text-h4 font-medium text-ink"
                         id={`${monthId}-title`}
                       >
                         {formatMonthYear(monthDate)}
-                      </h3>
+                      </h4>
                       <EntryIndex entries={monthPosts} showChapter />
                     </section>
                   );
@@ -138,7 +144,8 @@ async function ArchiveContent() {
           </section>
         ))}
       </div>
-    </>
+      </>
+    </Window>
   );
 }
 
@@ -172,11 +179,13 @@ function ArchiveContentSkeleton() {
 export default function ArchivePage() {
   return (
     <main className="site-container min-h-[60vh] py-10 sm:py-12">
-      <PageIntro
-        description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri memiliki tautan permanen."
-        eyebrow="Kronologi"
-        title="Arsip dari waktu ke waktu."
-      />
+      <div>
+        <PageIntro
+          description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri memiliki tautan permanen."
+          eyebrow="Kronologi"
+          title="Arsip dari waktu ke waktu."
+        />
+      </div>
       <Suspense fallback={<ArchiveContentSkeleton />}>
         <ArchiveContent />
       </Suspense>

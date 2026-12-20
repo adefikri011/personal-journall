@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import {
   Archive,
   BookOpen,
+  Footprints,
   Home,
-  Images,
-  Layers,
   Menu,
   MoreHorizontal,
-  Trophy,
   UserRound,
   X,
 } from "lucide-react";
@@ -18,11 +16,9 @@ import { useEffect, useRef, useState } from "react";
 
 const navigation = [
   { href: "/", label: "Beranda", Icon: Home },
-  { href: "/journal", label: "Jurnal", Icon: BookOpen },
-  { href: "/categories", label: "Kategori", Icon: Layers },
+  { href: "/journal", label: "Koleksi", Icon: BookOpen },
   { href: "/archive", label: "Arsip", Icon: Archive },
-  { href: "/milestones", label: "Milestones", Icon: Trophy },
-  { href: "/moments", label: "Moments", Icon: Images },
+  { href: "/jejak", label: "Jejak", Icon: Footprints },
   { href: "/about", label: "Tentang", Icon: UserRound },
 ];
 
@@ -30,10 +26,19 @@ const compactNavigation = navigation.slice(0, 4);
 const moreNavigation = navigation.slice(4);
 const dockNavigation = navigation.slice(1, 4);
 const menuOnlyNavigation = navigation.filter(
-  ({ href }) => !dockNavigation.some((item) => item.href === href),
+  ({ href }) =>
+    href !== "/" && !dockNavigation.some((item) => item.href === href),
 );
 
 function isCurrentRoute(pathname: string, href: string) {
+  if (href === "/journal") {
+    return (
+      pathname === href ||
+      pathname.startsWith("/journal/") ||
+      pathname.startsWith("/categories/")
+    );
+  }
+
   return href === "/"
     ? pathname === "/"
     : pathname === href || pathname.startsWith(`${href}/`);

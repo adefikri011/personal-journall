@@ -93,6 +93,9 @@ export default async function HomePage() {
       Boolean(post.coverImageAlt.trim()),
   );
   const realMoments = moments.filter((moment) => !moment.isDemo);
+  const visibleMilestones = milestones.filter(
+    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
+  );
   const archiveYears = groupPostsByMonth(posts);
   const websiteSchema = {
     "@context": "https://schema.org",
@@ -126,7 +129,7 @@ export default async function HomePage() {
               tetap mudah ditemukan saat dibutuhkan.
             </p>
             <div className="desk-hero__actions">
-              <AddressChip href="/journal" label="Baca jurnal" />
+              <AddressChip href="/journal" label="Lihat koleksi" />
               <Link className="desk-text-link" href="/archive">
                 Buka arsip
               </Link>
@@ -137,10 +140,11 @@ export default async function HomePage() {
             <Window
               action={
                 <Link className="desk-window__action-link" href="/journal">
-                  Semua tulisan <span aria-hidden="true">→</span>
+                  Lihat koleksi <span aria-hidden="true">→</span>
                 </Link>
               }
               className="desk-files-window"
+              headingLevel={2}
               status={
                 <span>
                   {latestPosts.length} file
@@ -155,7 +159,7 @@ export default async function HomePage() {
                   ) : null}
                 </span>
               }
-              title="journal / tulisan"
+              title="koleksi / terbaru"
             >
               {latestPosts.length > 0 ? (
                 <ul className="desk-file-list">
@@ -233,14 +237,17 @@ export default async function HomePage() {
               title="journal / bab"
             >
               <ul className="desk-folder-grid">
-                {categories.map((category) => {
+                {categories.map((category, index) => {
                   const tint = getCategoryTint(category.slug);
                   const count = posts.filter(
                     (post) => post.categorySlug === category.slug,
                   ).length;
 
                   return (
-                    <li key={category.slug}>
+                    <li
+                      key={category.slug}
+                      style={{ "--i": `${index * 4}%` } as CSSProperties}
+                    >
                       <Link
                         className="desk-folder-link"
                         data-category-slug={category.slug}
@@ -287,14 +294,16 @@ export default async function HomePage() {
                 className="desk-feature"
                 href={`/journal/${featuredPost.slug}`}
               >
-                <Image
-                  alt={featuredPost.coverImageAlt}
-                  className="desk-feature__image"
-                  height={800}
-                  sizes="(max-width: 767px) calc(100vw - 56px), 1088px"
-                  src={featuredPost.coverImage}
-                  width={1200}
-                />
+                <span className="desk-feature__image-frame media-frame">
+                  <Image
+                    alt={featuredPost.coverImageAlt}
+                    className="desk-feature__image"
+                    height={800}
+                    sizes="(max-width: 767px) calc(100vw - 56px), 1088px"
+                    src={featuredPost.coverImage}
+                    width={1200}
+                  />
+                </span>
                 <div className="desk-feature__copy">
                   <p className="desk-feature__date">
                     {formatDate(featuredPost.publishedAt)}
@@ -320,6 +329,7 @@ export default async function HomePage() {
           <div className="desk-container">
             <Window
               className="desk-now-window"
+              headingLevel={2}
               title={focus.fileName}
               titleText="pine"
             >
@@ -327,9 +337,9 @@ export default async function HomePage() {
                 <time className="desk-now__date" dateTime={focus.updatedAt}>
                   Diperbarui {formatDate(focus.updatedAt)}
                 </time>
-                <h2 className="desk-now__title" id="now-title">
+                <h3 className="desk-now__title" id="now-title">
                   {focus.title}
-                </h2>
+                </h3>
                 <p>{focus.description}</p>
               </div>
             </Window>
@@ -337,7 +347,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {milestones.length > 0 ? (
+      {visibleMilestones.length > 0 ? (
         <section
           aria-labelledby="milestones-title"
           className="desk-section desk-wallpaper desk-milestones"
@@ -351,16 +361,19 @@ export default async function HomePage() {
             </div>
             <Window
               action={
-                <Link className="desk-window__action-link" href="/milestones">
+                <Link
+                  className="desk-window__action-link"
+                  href="/jejak#milestones"
+                >
                   Semua milestone <span aria-hidden="true">→</span>
                 </Link>
               }
               className="desk-log-window"
-              status={`${milestones.length} catatan`}
+              status={`${visibleMilestones.length} catatan`}
               title="milestones.log"
             >
               <ol className="desk-log-list">
-                {milestones.slice(0, 5).map((milestone) => {
+                {visibleMilestones.slice(0, 5).map((milestone) => {
                   const category = categoryForMilestone(categories, milestone);
                   const tint = category
                     ? getCategoryTint(category.slug)
@@ -400,35 +413,42 @@ export default async function HomePage() {
             <p>Foto dan keterangan asli yang menyimpan konteks sebuah momen.</p>
           </div>
           {realMoments.length > 0 ? (
-            <div className="desk-moments-grid">
-              {realMoments.slice(0, 4).map((moment) => (
-                <figure key={moment.id}>
-                  <Window
-                    className="desk-moment-window"
-                    headingLevel={4}
-                    title={`${moment.fileName} · ${formatDate(moment.date)}`}
-                  >
-                    <div className="desk-moment__image">
-                      <Image
-                        alt={moment.imageAlt}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 767px) 42vw, (max-width: 1023px) 28vw, 250px"
-                        src={moment.image}
-                      />
+            <>
+              <div className="desk-moments-grid">
+                {realMoments.slice(0, 4).map((moment) => (
+                  <figure key={moment.id}>
+                    <div>
+                      <Window
+                        className="desk-moment-window"
+                        headingLevel={3}
+                        title={`${moment.fileName} · ${formatDate(moment.date)}`}
+                      >
+                        <div className="desk-moment__image">
+                          <Image
+                            alt={moment.imageAlt}
+                            fill
+                            loading="lazy"
+                            sizes="(max-width: 767px) 42vw, (max-width: 1023px) 28vw, 250px"
+                            src={moment.image}
+                          />
+                        </div>
+                      </Window>
                     </div>
-                  </Window>
-                  <figcaption className="desk-moment__caption">
-                    {moment.caption}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+                    <figcaption className="desk-moment__caption">
+                      {moment.caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <Link className="desk-text-link" href="/jejak#foto">
+                Lihat foto dalam Jejak <span aria-hidden="true">→</span>
+              </Link>
+            </>
           ) : (
             <Window
               action={
-                <Link className="desk-window__action-link" href="/archive">
-                  Buka arsip <span aria-hidden="true">→</span>
+                <Link className="desk-window__action-link" href="/jejak#foto">
+                  Semua foto <span aria-hidden="true">→</span>
                 </Link>
               }
               className="desk-empty-moments"

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { categories, posts } from "@/lib/data/mock-data";
+import { categories, milestones, moments, posts } from "@/lib/data/mock-data";
 import { SITE_URL, IS_DEMO_MODE } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -10,12 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "/",
     "/journal",
-    "/categories",
     "/archive",
-    "/milestones",
-    "/moments",
     "/about",
   ];
+  const hasPublicJejakContent = [...milestones, ...moments].some(
+    (item) => !item.isDemo,
+  );
+  if (hasPublicJejakContent) {
+    staticRoutes.push("/jejak");
+  }
 
   const populatedCategories = categories
     .filter((category) =>

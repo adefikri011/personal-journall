@@ -5,6 +5,30 @@ export type ArticleSection = {
   bullets?: string[];
 };
 
+export type JournalImageAsset = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+};
+
+export type JournalVideoAsset = {
+  type: "video";
+  src?: string;
+  poster?: JournalImageAsset;
+  width: number;
+  height: number;
+  durationSeconds?: number;
+  isDemoDuration?: boolean;
+  caption: string;
+  captions?: {
+    src: string;
+    srcLang: string;
+    label: string;
+  };
+};
+
 export type JournalPost = {
   id: string;
   slug: string;
@@ -21,6 +45,9 @@ export type JournalPost = {
   featured: boolean;
   sections: ArticleSection[];
   isDemo: boolean;
+  gallery?: JournalImageAsset[];
+  video?: JournalVideoAsset;
+  isCollectionFixture?: boolean;
 };
 
 export type JournalCategory = {

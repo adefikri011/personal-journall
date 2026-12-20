@@ -13,7 +13,7 @@ type WindowProps = {
   status?: ReactNode;
   children: ReactNode;
   as?: "article" | "div" | "section";
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | null;
   className?: string;
 };
 
@@ -29,7 +29,7 @@ export function Window({
   className = "",
 }: WindowProps) {
   const titleId = useId();
-  const Heading = `h${headingLevel}` as const;
+  const Heading = headingLevel === null ? "span" : (`h${headingLevel}` as const);
 
   return createElement(
     as,

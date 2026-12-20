@@ -5,6 +5,7 @@ import type {
   Milestone,
   CurrentFocus,
 } from "./types";
+import { IS_DEMO_MODE } from "@/lib/site-config";
 
 export const currentFocus: CurrentFocus = {
   title: "Menyusun arsip yang mudah dibaca kembali",
@@ -66,7 +67,7 @@ export const categories: JournalCategory[] = [
   },
 ];
 
-export const posts: JournalPost[] = [
+export const canonicalPosts: JournalPost[] = [
   {
     id: "post-study-notes",
     slug: "mencatat-kuliah-supaya-mudah-ditinjau",
@@ -404,6 +405,219 @@ export const posts: JournalPost[] = [
   },
 ];
 
+export type CollectionFixtureSet = {
+  entries: JournalPost[];
+  emptyChapterSlug: string | null;
+};
+
+export function createCollectionFixtures(
+  enabled: boolean,
+): CollectionFixtureSet {
+  if (!enabled) {
+    return {
+      entries: [],
+      emptyChapterSlug: null,
+    };
+  }
+
+  const photoAssets = [
+    {
+      src: "/images/demo/collection-photo-01.svg",
+      width: 1200,
+      height: 800,
+      alt: "Blok warna fixture foto pertama.",
+      caption: "foto contoh 01",
+    },
+    {
+      src: "/images/demo/collection-photo-02.svg",
+      width: 1200,
+      height: 800,
+      alt: "Blok warna fixture foto kedua.",
+      caption: "foto contoh 02",
+    },
+    {
+      src: "/images/demo/collection-photo-03.svg",
+      width: 1200,
+      height: 800,
+      alt: "Blok warna fixture foto ketiga.",
+      caption: "foto contoh 03",
+    },
+  ];
+  const categoriesForArticles = [
+    "academic",
+    "technology-learning",
+    "projects-experiments",
+    "personal-notes",
+    "events-documentation",
+  ];
+  const fixtureText =
+    "Konten contoh lokal untuk memeriksa navigasi, filter, dan paginasi Koleksi.";
+
+  function makeFixturePost({
+    slug,
+    title,
+    excerpt,
+    categorySlug,
+    publishedAt,
+    coverImage,
+    coverImageAlt,
+    gallery,
+    video,
+  }: {
+    slug: string;
+    title: string;
+    excerpt: string;
+    categorySlug: string;
+    publishedAt: string;
+    coverImage: string;
+    coverImageAlt: string;
+    gallery?: JournalPost["gallery"];
+    video?: JournalPost["video"];
+  }): JournalPost {
+    const categoryIndex = categories.findIndex(
+      (category) => category.slug === categorySlug,
+    );
+
+    return {
+      id: `collection-fixture-${slug}`,
+      slug,
+      title,
+      excerpt,
+      categorySlug,
+      publishedAt,
+      readTime: 2,
+      chapter: `CH ${String(categoryIndex + 1).padStart(2, "0")}`,
+      coverImage,
+      coverImageAlt,
+      imageCaption: "Fixture lokal Koleksi.",
+      tags: [],
+      featured: false,
+      sections: [{ heading: "Fixture lokal", paragraphs: [fixtureText] }],
+      isDemo: true,
+      gallery,
+      video,
+      isCollectionFixture: true,
+    };
+  }
+
+  const articleFixtures = Array.from({ length: 30 }, (_, index) => {
+    const sequence = String(index + 1).padStart(2, "0");
+    const publishedAt = new Date(
+      Date.UTC(2026, 9, index + 1),
+    ).toISOString().slice(0, 10);
+    const categorySlug =
+      categoriesForArticles[index % categoriesForArticles.length];
+
+    return makeFixturePost({
+      slug: `uji-koleksi-${sequence}`,
+      title: `Entri paginasi contoh ${sequence}`,
+      excerpt: "Entri fixture lokal untuk menguji daftar dan navigasi halaman.",
+      categorySlug,
+      publishedAt,
+      coverImage: "",
+      coverImageAlt: "",
+    });
+  });
+
+  const photoFixtures = [
+    {
+      slug: "foto-contoh-catatan",
+      title: "Foto contoh: catatan",
+      categorySlug: "academic",
+      publishedAt: "2026-12-19",
+    },
+    {
+      slug: "foto-contoh-proses",
+      title: "Foto contoh: proses",
+      categorySlug: "projects-experiments",
+      publishedAt: "2026-12-18",
+    },
+    {
+      slug: "foto-contoh-ruang",
+      title: "Foto contoh: ruang",
+      categorySlug: "events-documentation",
+      publishedAt: "2026-12-17",
+    },
+  ].map(({ slug, title, categorySlug, publishedAt }) =>
+    makeFixturePost({
+      slug,
+      title,
+      excerpt: "Galeri foto fixture dengan blok warna netral.",
+      categorySlug,
+      publishedAt,
+      coverImage: photoAssets[0].src,
+      coverImageAlt: photoAssets[0].alt,
+      gallery: photoAssets,
+    }),
+  );
+
+  const videoFixtures = [
+    {
+      slug: "video-contoh-belajar",
+      title: "Video contoh: belajar",
+      categorySlug: "technology-learning",
+      publishedAt: "2026-12-16",
+      poster: "/images/demo/collection-video-poster-01.svg",
+      durationSeconds: 130,
+    },
+    {
+      slug: "video-contoh-dokumentasi",
+      title: "Video contoh: dokumentasi",
+      categorySlug: "personal-notes",
+      publishedAt: "2026-12-15",
+      poster: "/images/demo/collection-video-poster-02.svg",
+      durationSeconds: 225,
+    },
+  ].map(
+    ({
+      slug,
+      title,
+      categorySlug,
+      publishedAt,
+      poster,
+      durationSeconds,
+    }) => {
+      const posterAsset = {
+        src: poster,
+        width: 1600,
+        height: 900,
+        alt: "Poster contoh video fixture.",
+        caption: "poster contoh",
+      };
+
+      return makeFixturePost({
+        slug,
+        title,
+        excerpt: "Entri video fixture tanpa berkas video.",
+        categorySlug,
+        publishedAt,
+        coverImage: poster,
+        coverImageAlt: posterAsset.alt,
+        video: {
+          type: "video",
+          poster: posterAsset,
+          width: 1600,
+          height: 900,
+          durationSeconds,
+          isDemoDuration: true,
+          caption: "Video contoh; sumber video belum tersedia.",
+        },
+      });
+    },
+  );
+
+  return {
+    entries: [...articleFixtures, ...photoFixtures, ...videoFixtures],
+    emptyChapterSlug: "campus-organization",
+  };
+}
+
+export const collectionFixtureSet = createCollectionFixtures(IS_DEMO_MODE);
+export const posts: JournalPost[] = [
+  ...canonicalPosts,
+  ...collectionFixtureSet.entries,
+];
+
 export const milestones: Milestone[] = [
   {
     id: "milestone-prototype",
@@ -473,105 +687,76 @@ export const milestones: Milestone[] = [
   },
 ];
 
-export const moments: JournalMoment[] = [
+const jejakFixtureBatches = [
   {
-    id: "moment-morning",
-    title: "Cahaya pagi di meja kerja",
-    caption: "Jeda singkat sebelum membuka catatan hari ini.",
-    fileName: "contoh-cahaya-pagi.svg",
-    date: "2026-12-10",
-    image: "/images/demo/cahaya-pagi.svg",
-    imageAlt: "Ilustrasi meja dan cahaya pagi",
-    isDemo: true,
+    month: 12,
+    days: Array.from({ length: 40 }, (_, index) => (index % 20) + 1),
   },
-  {
-    id: "moment-notes",
-    title: "Halaman yang penuh pertanyaan",
-    caption: "Satu pertanyaan sering lebih berguna daripada satu halaman salinan.",
-    fileName: "contoh-halaman-catatan.svg",
-    date: "2026-11-29",
-    image: "/images/demo/catatan-kuliah.svg",
-    imageAlt: "Ilustrasi buku catatan terbuka",
-    isDemo: true,
-  },
-  {
-    id: "moment-campus",
-    title: "Persiapan sebelum pintu dibuka",
-    caption: "Daftar kecil untuk memastikan hal penting tidak terlewat.",
-    fileName: "contoh-persiapan-acara.svg",
-    date: "2026-11-22",
-    image: "/images/demo/persiapan-acara.svg",
-    imageAlt: "Ilustrasi papan rencana acara",
-    isDemo: true,
-  },
-  {
-    id: "moment-code",
-    title: "Sketsa alur sebelum menulis kode",
-    caption: "Menentukan bentuk data membuat langkah berikutnya lebih jelas.",
-    fileName: "contoh-sketsa-kode.svg",
-    date: "2026-10-14",
-    image: "/images/demo/sketsa-kode.svg",
-    imageAlt: "Ilustrasi layar kode dan sketsa tipe data",
-    isDemo: true,
-  },
-  {
-    id: "moment-paper",
-    title: "Menguji alur dengan kertas",
-    caption: "Prototipe sederhana untuk memeriksa urutan sebuah ide.",
-    fileName: "contoh-prototipe-kertas.svg",
-    date: "2026-09-03",
-    image: "/images/demo/prototipe-kertas.svg",
-    imageAlt: "Ilustrasi sketsa prototipe di atas kertas",
-    isDemo: true,
-  },
-  {
-    id: "moment-book",
-    title: "Membuka kembali catatan bacaan",
-    caption: "Penanda kecil membantu menemukan sumber yang tepat.",
-    fileName: "contoh-referensi-buku.svg",
-    date: "2026-08-11",
-    image: "/images/demo/referensi-buku.svg",
-    imageAlt: "Ilustrasi buku dan catatan referensi",
-    isDemo: true,
-  },
-  {
-    id: "moment-room",
-    title: "Ruang diskusi yang mulai tenang",
-    caption: "Bagian yang paling diingat kadang muncul setelah agenda selesai.",
-    fileName: "contoh-ruang-acara.svg",
-    date: "2026-07-26",
-    image: "/images/demo/ruang-acara.svg",
-    imageAlt: "Ilustrasi kursi dan meja di ruang acara",
-    isDemo: true,
-  },
-  {
-    id: "moment-map",
-    title: "Menyusun peta untuk pembaca",
-    caption: "README yang baik membuat langkah pertama mudah ditemukan.",
-    fileName: "contoh-peta-proyek.svg",
-    date: "2026-06-19",
-    image: "/images/demo/peta-proyek.svg",
-    imageAlt: "Ilustrasi dokumen proyek dengan daftar langkah",
-    isDemo: true,
-  },
-  {
-    id: "moment-workbench",
-    title: "Mencoba satu perubahan kecil",
-    caption: "Satu eksperimen yang selesai memberi bahan untuk percobaan berikutnya.",
-    fileName: "contoh-meja-eksperimen.svg",
-    date: "2026-05-08",
-    image: "/images/demo/meja-eksperimen.svg",
-    imageAlt: "Ilustrasi meja eksperimen dengan beberapa kartu ide",
-    isDemo: true,
-  },
-  {
-    id: "moment-evening",
-    title: "Menutup hari dengan ringkasan singkat",
-    caption: "Catatan singkat tentang apa yang selesai dan apa yang menunggu.",
-    fileName: "contoh-ringkasan-hari.svg",
-    date: "2026-03-12",
-    image: "/images/demo/ringkasan-hari.svg",
-    imageAlt: "Ilustrasi jurnal terbuka di penghujung hari",
-    isDemo: true,
-  },
+  { month: 11, days: [18, 17, 16, 2, 4, 8, 10, 24, 26, 29, 30, 6, 12, 20] },
+  { month: 10, days: [2, 4, 12, 14, 16, 25, 30] },
+  { month: 9, days: [1, 10, 20] },
+  { month: 8, days: [5] },
 ];
+
+export function createJejakFixtureMoments(): JournalMoment[] {
+  if (!IS_DEMO_MODE) {
+    return [];
+  }
+
+  let sequence = 0;
+  return jejakFixtureBatches
+    .flatMap(({ month, days }) =>
+      days.map((day) => {
+        sequence += 1;
+        const fileName = `foto-contoh-${String(sequence).padStart(3, "0")}.svg`;
+        const isPortrait = sequence % 4 === 0;
+
+        return {
+          id: `jejak-fixture-${String(sequence).padStart(3, "0")}`,
+          title: `Foto contoh ${String(sequence).padStart(3, "0")}`,
+          caption: "Fixture lokal untuk pengujian tampilan galeri.",
+          fileName,
+          date: `2026-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+          image: isPortrait
+            ? "/images/demo/jejak-portrait.svg"
+            : "/images/demo/jejak-landscape.svg",
+          imageAlt: `Ilustrasi fixture ${isPortrait ? "potret" : "lanskap"} untuk uji galeri.`,
+          isDemo: true,
+        };
+      }),
+    )
+    .sort((first, second) =>
+      second.date.localeCompare(first.date) ||
+      first.fileName.localeCompare(second.fileName),
+    );
+}
+
+export const moments: JournalMoment[] = createJejakFixtureMoments();
+
+if (IS_DEMO_MODE) {
+  const expectedMonthlyCounts = new Map([
+    ["2026-12", 40],
+    ["2026-11", 14],
+    ["2026-10", 7],
+    ["2026-09", 3],
+    ["2026-08", 1],
+  ]);
+  const actualMonthlyCounts = new Map<string, number>();
+
+  for (const moment of moments) {
+    const key = moment.date.slice(0, 7);
+    actualMonthlyCounts.set(key, (actualMonthlyCounts.get(key) ?? 0) + 1);
+  }
+
+  if (
+    moments.length !== 65 ||
+    milestones.filter((milestone) => milestone.isDemo).length !== 6 ||
+    moments.some((moment) => moment.date > "2026-12-20") ||
+    [...expectedMonthlyCounts].some(
+      ([month, count]) => actualMonthlyCounts.get(month) !== count,
+    ) ||
+    actualMonthlyCounts.size !== expectedMonthlyCounts.size
+  ) {
+    throw new Error("Jejak demo fixtures do not match the approved test data.");
+  }
+}

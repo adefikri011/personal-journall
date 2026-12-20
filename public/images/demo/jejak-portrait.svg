@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+  <rect width="800" height="1200" fill="#e9e3cf"/>
+  <rect x="48" y="48" width="704" height="1104" fill="#fffdf6" stroke="#17150f" stroke-width="8"/>
+  <rect x="84" y="84" width="632" height="1032" fill="#8db7e8"/>
+  <circle cx="540" cy="332" r="84" fill="#f2c94c"/>
+  <path d="M84 794 270 592l136 116 156-196 154 164v440H84z" fill="#1f3a30"/>
+  <rect x="116" y="120" width="192" height="44" fill="#fffdf6"/>
+  <text x="132" y="150" fill="#17150f" font-family="monospace" font-size="24">FIXTURE / 2:3</text>
+</svg>

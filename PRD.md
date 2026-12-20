@@ -107,17 +107,17 @@ multi-role permission system until there is a demonstrated need.
   `/`                     Editorial homepage and  Index
                           entry point             
 
-  `/journal`              Paginated or            Index
-                          progressively loaded    
-                          article listing         
+  `/journal`              Paginated Collection    Index when useful and
+                          hub for entries          populated
 
   `/journal/[slug]`       Canonical article page  Index when published
 
-  `/categories`           Browse all categories   Index when useful and
-                                                  populated
+  `/categories`           Permanent redirect      308 to `/journal`;
+                                                  not indexed
 
-  `/categories/[slug]`    Articles in a category  Index when useful and
-                                                  populated
+  `/categories/[slug]`    Canonical chapter       Index when populated;
+                          filter in Collection     empty/filter variants
+                                                  are noindex
 
   `/tags/[slug]`          Articles with a tag     Configurable; avoid
                                                   thin pages
@@ -125,9 +125,8 @@ multi-role permission system until there is a demonstrated need.
   `/archive`              Browse articles by      Index if useful
                           year/month              
 
-  `/milestones`           Personal milestones     Index when populated
-
-  `/moments`              Photo moments           Index when populated
+  `/jejak`                Combined milestone and  Index when populated
+                          photo timeline
 
   `/about`                Brief explanation of    Index
                           the publication         
@@ -243,8 +242,36 @@ its canonical article URL. - Support pagination or another crawlable,
 accessible pagination pattern when article count grows. - Provide an
 empty state.
 
-**P1** - Filter by category and tag. - Search by title and article
-text. - Sort newest first, with an optional oldest-first view.
+### 6.2a Collection
+
+The public collection hub at `/journal` combines published article,
+photo, and video entries. `/categories/[slug]` is the canonical
+category/chapter-filtered view. The `/categories` index permanently
+redirects to `/journal`.
+
+- Render filters and entry content in server HTML. Use GET query
+  parameters `jenis`, `urut`, `q`, `tampilan`, and `page`; filtering must
+  remain usable without JavaScript.
+- Support `artikel`, `foto`, and `video` kinds only when the stored data
+  can identify them. An article cover alone does not make an entry a
+  photo entry. Do not infer production video support from fixtures.
+- Provide chapter counts, newest publication date per chapter, and
+  format counts within the selected chapter from one read-only data
+  source.
+- Default to a numbered list with filename, title, excerpt, chapter,
+  date, and kind-appropriate metric. Provide a crawlable gallery view.
+- Paginate 12 list entries or 24 gallery entries per page. Do not use
+  infinite scroll.
+- Empty results and empty chapters must explain the state and offer a
+  safe way to clear filters or visit another populated chapter.
+- Canonical URLs omit query parameters. Search and filtered variants are
+  `noindex,follow`; empty chapters are `noindex`. Local fixtures remain
+  visibly labelled and `noindex`.
+
+The current data model does not persist an entry kind, photo gallery, or
+video source. Keep the adapter read-only and do not add a schema change
+until the owner approves the proposal in
+[`docs/PROPOSAL-entry-kind.md`](./docs/PROPOSAL-entry-kind.md).
 
 ### 6.3 Article detail
 
@@ -253,7 +280,7 @@ and body. - Support headings, paragraphs, bold, italic, links,
 ordered/unordered lists, blockquotes, images, captions, and code
 blocks. - Display a cover image only when one exists. - Generate a
 stable slug-based URL. - Provide copy-link/share actions that work with
-keyboard and touch. - Include a clear route back to Journal. - Return a
+keyboard and touch. - Include a clear route back to Koleksi. - Return a
 real 404 for unknown or unpublished slugs. - Do not leak draft or
 scheduled content through public queries, metadata, sitemap, feeds, or
 static generation.
@@ -318,11 +345,14 @@ and social metadata. - Generate descriptive page titles and
 descriptions. - Use a suitable default social image when no article
 cover exists. - Share actions must use the actual canonical URL.
 
-### 6.10 Personal milestones and moments
+### 6.10 Jejak timeline
 
-**P1** - Present owner-provided milestones and photo moments in distinct
-public archives. - Include accurate dates, captions, and accessible image
-text. - Do not invent achievements, personal history, or photographs.
+**P1** - Present owner-provided milestones and photo moments in one
+month-based public timeline at `/jejak`. - Include accurate dates,
+captions, and accessible image text. - Do not invent achievements,
+personal history, or photographs. - Redirect the former `/milestones` and
+`/moments` routes permanently to the relevant Jejak anchors. - Keep empty
+and fixture-only timelines out of the sitemap and mark them noindex.
 
 ## 7. SEO requirements --- high priority
 

@@ -115,18 +115,28 @@ sections use the pale paper tint with a subtle dot pattern.
     alone.
 -   Verify text contrast against WCAG 2.2 AA for every token combination.
 
-### Owner-approved Meja Kerja exceptions
+### Owner-approved visual exceptions
 
-For the homepage concept and the shared navigation/footer only, the owner
-has approved:
+For the homepage concept, the combined Jejak page, the Koleksi chapter
+rail, and shared navigation/footer, the owner has approved:
 
 -   Window components may use a 2px ink border with a hard, unblurred
     ink shadow of 4px desktop and 3px mobile.
 -   Photo Windows may rotate statically by +1.5, -1, +2, and -1.5 degrees
-    at viewports 768px and wider; mobile remains straight.
+    at viewports 768px and wider; mobile remains straight. Jejak photo
+    clusters may also use static rotations no larger than 2 degrees only
+    at 768px and wider.
 -   Category folders may use their mapped tints, always with visible
     labels and ink text.
 -   Wallpaper sections may use a subtle 1px CSS dot pattern.
+-   Only the Koleksi Rel Bab may use the approved pocket interaction:
+    opening/closing animates its items with transform and opacity, and its
+    own height with `grid-template-rows`. Opening lasts at most 380ms;
+    closing lasts at most 260ms. A desktop rail may animate once on first
+    load. Run these animations only with
+    `prefers-reduced-motion: no-preference`; with reduced motion, the
+    interaction remains immediate and functional. This exception does not
+    extend to other collection controls or content.
 
 No other gradient, glow, blur, floating decoration, or continuous motion
 is approved.
@@ -252,17 +262,16 @@ document why.
 
 -   Desktop/tablet header is static, 56--64px high, with the wordmark aligned
     to the 1152px content container.
--   Primary navigation: Beranda, Jurnal, Kategori, Arsip, Milestones,
-    Moments, Tentang.
--   At 1024px and wider, show all seven links inline. At 768--1023px,
-    show Beranda, Jurnal, Kategori, and Arsip plus a "Lainnya" menu for
-    the other links.
+-   Primary navigation: Beranda, Koleksi, Arsip, Jejak, Tentang.
+-   At 1024px and wider, show all five links inline. At 768--1023px,
+    show Beranda, Koleksi, Arsip, and Jejak plus a "Lainnya" menu for
+    Tentang.
 -   Below 768px, the non-sticky header contains only `journal.`. A fixed
-    56px bottom dock plus safe-area inset contains Jurnal, Kategori,
-    Arsip, and Menu; icons always have visible text labels.
+    bottom dock plus safe-area inset contains Koleksi, Arsip, Jejak, and
+    Menu; icons always have visible text labels.
 -   The active route has `aria-current="page"` and a marigold block; it
     must not rely on color alone.
--   Menu uses native `<dialog>.showModal()` with the seven page links,
+-   Menu uses native `<dialog>.showModal()` with the five public links,
     focus containment, Escape dismissal, scroll lock, route-change
     dismissal, and focus restoration to Menu. Style its title bar like a
     Window and limit opacity/translateY transitions to 160ms, disabled
@@ -276,7 +285,7 @@ document why.
 -   Style it as a clear status/footer bar with the documented pine/canvas
     contrast and a top ink border.
 -   Keep it contained within the page container and avoid clipped edges.
--   Include wordmark, short description, useful site/category links,
+-   Include wordmark, short description, useful site/chapter links,
     real social destinations only, copyright, and back-to-top.
 -   Keep columns compact and editorial rather than dashboard-like.
 
@@ -302,7 +311,7 @@ photos exist:
     heading, and description.
 6.  Milestones as a dated log with category tint and readable label.
 7.  Moments as small photo Windows only for authentic media; otherwise
-    state that no authentic photos are available and link to the archive.
+    state that no authentic photos are available and link to `/jejak#foto`.
 8.  Archive as a native disclosure tree of years and months, linking to
     the archive page's real month anchors.
 9.  Footer with wordmark, useful site and chapter links, copyright, and
@@ -333,18 +342,74 @@ photos exist:
 -   Keep metadata secondary.
 -   Do not turn every article into a large rounded card.
 
-## 8. Journal listing page
+## 8. Collection page
 
--   Page title and short introduction at the top.
--   Optional category filter as accessible text tabs or select on
-    mobile.
--   Article rows should prioritize title and date.
--   Excerpts should be limited to a readable 1--3 lines.
--   Use cover thumbnails only where they materially improve scanning.
--   Use consistent thumbnail dimensions and object positioning.
--   Pagination must be visible and accessible.
--   Empty state should explain that no articles match and provide a way
-    to clear filters.
+-   `/journal` is the Koleksi hub; `/categories/[slug]` is the canonical
+    chapter-filtered view. `/categories` redirects permanently to
+    `/journal`.
+-   The Koleksi heading, breadcrumbs, header, and footer share the
+    1152px site container and align to the same inner edge. The heading
+    remains in that container at every viewport.
+-   At 1024px and wider, keep the entire workspace inside the 1152px
+    container in two zones: a 256px chapter rail, a 32px gap, and a
+    flexible content column. Do not hang rails or content outside the
+    container. At 768--1023px, stack the horizontal chapter rail, full-
+    width format drawer, and results in that order. Never create page-level
+    horizontal overflow.
+-   Use a persistent chapter rail with seven numbered nodes: Semua and
+    the six chapters in PRD order. Links are server-rendered, and a
+    chapter with zero published entries is visibly disabled.
+-   At 1024px and wider, the chapter rail is vertical and the Laci Format
+    sits above results in the content column. At 768--1023px, the chapter
+    rail is horizontal and precedes a full-width Laci Format and results.
+    Below 768px, show a plain-text page heading and a chapter label above a
+    bare horizontal scroller. Only that scroller bleeds to the viewport
+    edge. Put mobile format controls inside one compact native disclosure.
+-   The Laci Format is a flat surface with a 2px ink border, 10px radius,
+    3px hard shadow, and 12px padding. Its first row has four equal-width
+    extension tabs, followed by a divider and one aligned tools row:
+    merged search, one sort toggle, and list/gallery view links. Active
+    filters appear as individually removable sticker labels. It is a
+    server-rendered component with crawlable links and a GET search form;
+    changing a filter preserves other query controls and resets pagination.
+    Below 640px, format tabs use a 2-by-2 grid and view labels become
+    visually hidden while their accessible names remain.
+-   Only the chapter rail may be sticky, and only at 1280px and wider when
+    the viewport is at least 720px tall. Use `calc(var(--scroll-offset) +
+    16px)` for its sticky top. The desktop rail is not internally
+    scrollable; tablet and mobile use a native horizontal chapter scroller.
+    Keep Window overflow visible and provide enough internal padding for
+    hard shadows.
+-   Chapter items have at least 44px height, 10px gaps, and can grow to
+    fit a two-line label. Show the accurate count in a small top-right
+    badge; never truncate a chapter name. The active chapter uses an ink
+    node, a checkmark, a 3px label border, underline, and hard shadow;
+    category tint remains visible and is not the selection indicator.
+    Ordinary items have no shadow; hover and active states may use one.
+-   Below 768px, use native horizontal scrolling, hide the scrollbar,
+    show part of the next item, and center the active item by scrolling
+    the scroller itself, never the document.
+-   Controls use GET query parameters for kind, sort, search, view, and
+    pagination. Search, filters, sorting, view, and pagination remain
+    usable without JavaScript.
+-   The default list is numbered and prioritizes actual filenames,
+    titles, excerpts, chapter labels, dates, and kind-specific metrics.
+    Gallery entries use a compact Window only when media exists; text-only
+    entries remain editorial text cells.
+-   List pages show 12 entries; gallery pages show 24. Empty results and
+    empty chapters have explicit recovery links.
+-   List rows use a 56px number column, flexible text column, and optional
+    176px media column at 768px and wider. On mobile, show the number and
+    filename together above the title. Keep filename-to-title and
+    title-to-excerpt spacing at 8px, excerpt-to-metadata at 12px, and
+    vertical row padding at 20px whether or not media exists. Titles wrap
+    at word boundaries, excerpts clamp to two lines, and media never
+    overlays text.
+-   Query variants canonicalize to the base route and are
+    `noindex,follow`; empty chapters are not indexed.
+-   Derive entry kind only from stored data. A cover alone does not make
+    an article a photo entry. Demo fixtures are visibly labelled and
+    never appear in production mode.
 
 ## 9. Article detail page
 
@@ -393,9 +458,12 @@ available. 6. Article body.
 
 -   Archive should prioritize year and month navigation.
 -   Use a restrained year spine and chronological, numbered entry lists.
--   Category pages should have a unique heading and short description.
--   Treat categories as numbered chapters and use Roman numerals.
--   Empty category pages need a calm explanation and a useful next link.
+-   Category routes are chapter-filtered Koleksi pages and use the shared
+    persistent chapter rail; do not create a separate category index.
+-   Each chapter page has a unique H1, visible Koleksi breadcrumb, mapped
+    title-bar tint, and accurate counts.
+-   Empty category pages remain accessible, use a calm explanation, are
+    noindex, and offer a useful next link.
 -   Avoid showing arbitrary counts unless counts are accurate and
     useful.
 
@@ -514,7 +582,8 @@ Admin is a productivity tool, not a public editorial page.
 -   Use ease-out for entering and ease-in for exiting.
 -   Prefer opacity and small transform changes.
 -   Avoid parallax, scroll-jacking, cursor-following effects, and
-    perpetual animations.
+    perpetual animations. The only approved scroll-driven motion is
+    described in "Scrolling and long-page experience" below.
 -   Respect `prefers-reduced-motion`.
 -   Every interactive element needs hover, focus-visible, active,
     disabled, and loading states as relevant.
@@ -692,7 +761,16 @@ update this document.
 Scrolling is a core part of the reading experience and must remain native, predictable, and lightweight.
 
 - Use browser-native vertical scrolling. Never hijack wheel, touch, trackpad, keyboard, or browser history behavior.
-- Do not use scroll-jacking, mandatory snap-scrolling, parallax, cursor-following effects, or scroll-triggered animation sequences.
+- Do not use scroll-jacking, cursor-following effects, scroll pinning, or JavaScript scroll listeners.
+- The owner approves only the small non-content enhancements below. They are wrapped in `@supports` and `@media (prefers-reduced-motion: no-preference)`. Without support or with reduced motion, content remains visible in its final state.
+- Preserve native route navigation, browser history, back/forward behavior, and scroll restoration. Root smooth scrolling must use `data-scroll-behavior="smooth"` on `<html>` so Next.js can avoid smooth behavior during route restoration.
+- Set root `scroll-padding-top` and in-document `scroll-margin-top` from the `--scroll-offset` token. Use `scrollbar-gutter: stable`; do not use mandatory scroll snapping.
+- Do not use scroll-linked opacity, filters, clipping, parallax, or transforms on text or media. Keep all content fully visible and crisp at every scroll position.
+- Jejak's horizontal photo strip may use native `scroll-snap-type: x proximity`; vertical page scrolling must never snap.
+- The Jejak active-month index may use one small `IntersectionObserver`; do not add a scroll handler or use JS to animate content.
+- The fixed 3px reading-progress indicator uses `scroll(root)` and is hidden when scroll timelines are unsupported, reduced motion is requested, or the current route is under `/admin`.
+- The Jejak spine fill and node highlight may use `view()` timelines because they are decorative only; the line may animate by `transform` and its node fill by `opacity`.
+- Smooth-scroll behavior applies to anchor navigation only; route transitions and restoration remain browser/Next.js controlled.
 - The public header is not sticky. The only sticky public element is the article contents rail on desktop when at least four headings exist; provide correct anchor offsets with `scroll-margin`.
 - Keep reading progress indicators optional, thin, and non-obstructive. Do not add them if they cause layout or interaction complexity.
 - Use stable image/video aspect ratios and explicit dimensions so content does not jump while media loads.
@@ -704,7 +782,19 @@ Scrolling is a core part of the reading experience and must remain native, predi
 - Ensure anchor links, table of contents, back-to-top controls (if present), browser back/forward, and restored scroll positions behave predictably.
 - Avoid infinite-scroll-only navigation; use accessible, crawlable pagination for article archives.
 
-## 23. Performance and visual stability
+## 23. Jejak timeline
+
+- `/jejak` combines milestones and photo moments in one chronological timeline grouped by month, newest month first. The former `/moments` and `/milestones` routes redirect to photo and milestone anchors.
+- Keep month/year anchors in the initial HTML. Show accurate total counts, date range, and latest update date; do not duplicate a separate year summary.
+- Each month has a semantic heading, a dated milestone list, and a photo group. Use stable ordinal labels increasing from the oldest milestone.
+- Match photos to milestones only through an explicit relation or an exact shared date. A photo shown with a milestone must not appear again in the month's gallery. Do not infer article links.
+- Tint the milestone Window title bar from the centralized category map and retain the category name as text. Keep dates in `<time>` elements and titles in the heading outline.
+- Adapt the photo display by count: one photo uses one Window, 2--4 use a cluster, 5--12 use a horizontal native scroller, and 13+ use a 12-image contact sheet with the remainder in native `<details>`. If at least three unassigned photos share an ISO week, show only the densest week in one weekly Window; display all other photos once using the count-based layout.
+- Use stored filenames, dates, alt text, captions, and explicit image dimensions. Native links are the no-JavaScript fallback. A client dialog must restore focus, support Escape and previous/next navigation within the month, and lock body scrolling only while open.
+- Omit empty months. When both datasets are empty, show a purposeful `jejak.log (kosong)` Window. Empty and fixture-only pages are noindex and excluded from the sitemap.
+- Local test fixtures are permitted only in demo/noindex mode, visibly labelled as fixtures, with neutral flat SVGs and no fabricated personal history.
+
+## 24. Performance and visual stability
 
 - Prioritize perceived performance: render readable text and primary content early.
 - Keep public article pages predominantly server-rendered and avoid unnecessary client-side hydration.
@@ -716,10 +806,45 @@ Scrolling is a core part of the reading experience and must remain native, predi
 - Measure with Lighthouse and field Core Web Vitals where available; do not optimize based only on subjective impressions.
 - Performance targets: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 at the 75th percentile. Treat these as engineering targets, not guarantees.
 
-## 24. Responsive and interaction QA
+## 25. Responsive and interaction QA
 
 - Verify narrow screens from 320px upward; no page-level horizontal overflow.
 - Check header/menu behavior, long titles, metadata wrapping, article tables, code blocks, image galleries, and video controls.
 - Ensure sticky UI never covers focused controls or anchor destinations.
 - Test touch, keyboard, reduced motion, browser zoom, and focus visibility.
 - Use real long-form content in visual QA; short placeholder text is insufficient.
+
+## 26. Koleksi and Rel Bab
+
+-   The Koleksi entry-kind adapter is derived from existing data; it is
+    not a database schema change. Photo galleries require actual media
+    records. Video persistence and Tiptap support remain proposals until
+    owner approval.
+-   Use one central category tint map. Each chapter sticker has a visible
+    label, an inset dashed rule, and an accurate count. The current
+    chapter uses an ink-filled node, checkmark, underlined name, 3px
+    border, and hard shadow; its tint is not the selection indicator.
+-   The path is vertical from 1024px up and horizontal at 768--1023px and
+    below. Mobile has no visible Window around the chapter scroller or the
+    category heading. Scroll the active item into view using only the
+    native scroller.
+-   Rel Bab is a pocket: its Window title bar is the opening, its active
+    chapter appears as a non-link preview while folded, and its server-
+    rendered chapter links remain the actual navigation. Desktop opens by
+    default; mobile folds by default. Without JavaScript, the rail stays
+    open and the toggle is hidden. State lasts across Koleksi route
+    navigation but is not stored between visits.
+-   Animate the pocket only in response to its toggle and once on initial
+    desktop load. Use transform and opacity for ordered item movement and
+    `grid-template-rows` only for this rail's own container. Keep the
+    complete opening within 380ms and closing within 260ms. Reduced-motion
+    users get immediate state changes. Never tie Koleksi motion to vertical
+    scrolling.
+-   Only the chapter rail is sticky, at 1280px and wider with a viewport
+    at least 720px tall. Offset it by
+    `calc(var(--scroll-offset) + 16px)`; do not constrain its height or
+    add internal scrolling. The format drawer is never sticky.
+-   The list and gallery are server-rendered, use native GET navigation,
+    and keep pagination links crawlable. Videos use posters, native
+    controls, `preload="none"`, and no autoplay only when an actual
+    approved source exists.

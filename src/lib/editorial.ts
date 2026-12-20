@@ -1,8 +1,12 @@
-import { categories, posts } from "@/lib/data/mock-data";
+import {
+  canonicalPosts,
+  categories,
+  collectionFixtureSet,
+} from "@/lib/data/mock-data";
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI"];
 
-const orderedPosts = [...posts].sort(
+const orderedPosts = [...canonicalPosts].sort(
   (first, second) =>
     new Date(`${second.publishedAt}T00:00:00Z`).getTime() -
     new Date(`${first.publishedAt}T00:00:00Z`).getTime(),
@@ -15,8 +19,15 @@ const entryNumbers = new Map(
   ]),
 );
 
+const fixtureEntryNumbers = new Map(
+  collectionFixtureSet.entries.map((entry, index) => [
+    entry.slug,
+    `D${String(index + 1).padStart(2, "0")}`,
+  ]),
+);
+
 export function getEntryNumber(slug: string) {
-  const number = entryNumbers.get(slug);
+  const number = entryNumbers.get(slug) ?? fixtureEntryNumbers.get(slug);
   if (!number) {
     throw new Error(`No entry number is defined for "${slug}".`);
   }
