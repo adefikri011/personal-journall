@@ -15,7 +15,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "Journal | Catatan personal",
   description:
-    "Ruang untuk tulisan personal, catatan belajar, dokumentasi kegiatan, dan project yang mudah ditemukan kembali.",
+    "Ruang untuk tulisan personal, catatan belajar, dokumentasi kegiatan, dan proyek yang mudah ditemukan kembali.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
