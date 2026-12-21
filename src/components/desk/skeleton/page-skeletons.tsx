@@ -55,19 +55,6 @@ export function ArchiveTreeSkeleton() {
   );
 }
 
-export function AboutParagraphSkeleton() {
-  return (
-    <SkeletonRegion className="desk-skeleton-about">
-      <div className="desk-skeleton-about__lines">
-        <SkeletonLine />
-        <SkeletonLine />
-        <SkeletonLine />
-        <SkeletonLine />
-      </div>
-    </SkeletonRegion>
-  );
-}
-
 export function ArticlePageSkeleton({
   hasCover = false,
 }: {

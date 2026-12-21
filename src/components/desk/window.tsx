@@ -9,6 +9,7 @@ type WindowProps = {
   title: string;
   tint?: string;
   titleText?: "ink" | "pine";
+  tone?: "pine" | "marigold" | "ink" | "light";
   action?: ReactNode;
   status?: ReactNode;
   children: ReactNode;
@@ -21,6 +22,7 @@ export function Window({
   title,
   tint = "var(--color-pine)",
   titleText = "pine",
+  tone,
   action,
   status,
   children,
@@ -30,15 +32,27 @@ export function Window({
 }: WindowProps) {
   const titleId = useId();
   const Heading = headingLevel === null ? "span" : (`h${headingLevel}` as const);
+  const toneColors = {
+    pine: ["var(--color-pine)", "var(--color-pine-ink)"],
+    marigold: ["var(--color-mark)", "var(--color-ink)"],
+    ink: ["var(--color-ink)", "var(--color-pine-ink)"],
+    light: ["var(--color-surface)", "var(--color-ink)"],
+  } as const;
+  const [windowTint, windowTitleColor] = tone
+    ? toneColors[tone]
+    : [
+        tint,
+        `var(--color-${titleText === "ink" ? "ink" : "pine-ink"})`,
+      ];
 
   return createElement(
     as,
     {
       "aria-labelledby": titleId,
-      className: `desk-window ${className}`.trim(),
+      className: `desk-window${tone ? ` desk-window--tone-${tone}` : ""} ${className}`.trim(),
       style: {
-        "--window-tint": tint,
-        "--window-title-color": `var(--color-${titleText === "ink" ? "ink" : "pine-ink"})`,
+        "--window-tint": windowTint,
+        "--window-title-color": windowTitleColor,
       } as CSSProperties,
     },
     <>

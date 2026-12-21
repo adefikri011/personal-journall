@@ -68,7 +68,7 @@ approves a specific use:
 ### Owner-approved visual exceptions
 
 The owner has approved these exceptions only for the homepage "Meja Kerja",
-the combined Jejak page, the Koleksi chapter rail, and shared
+the combined Jejak page, the Koleksi chapter rail, the About page, and shared
 navigation/footer styling:
 
 -   Window components may use a 2px ink border and a hard, unblurred ink
@@ -81,6 +81,28 @@ navigation/footer styling:
     visible category labels and ink text.
 -   Wallpaper sections may use a subtle 1px dot pattern made with CSS
     `background-image`.
+-   About may show the owner's verified name, handle, city, field, actual
+    portrait, outgoing links, email address, and a matching `Person`
+    JSON-LD entity. Keep the supplied facts in `src/content/about.ts`; do
+    not infer or add personal details. Journal remains a publication, not
+    a portfolio: About may link to the owner's external website but must
+    not list projects, skills, a CV, or achievements.
+-   About uses the approved "Desktop Ade" composition: four data-bearing
+    Windows, a Terminal derived from the existing collection catalog, a
+    Finder for the supplied links, and the existing homepage "Sekarang"
+    content when available. Window tones are scoped to About; keep the
+    default appearance unchanged elsewhere.
+-   About link folders may use the approved paper reveal: the folder body
+    moves up 2px and a paper marked "buka" emerges by 8px, using only
+    transform and opacity for 160ms on hover-capable devices and only with
+    `prefers-reduced-motion: no-preference`. The six supplied links are
+    the only staggered items.
+-   About-only `.reveal`, `.clip-reveal`, and `.stagger` effects may use
+    native view timelines when supported and only with
+    `prefers-reduced-motion: no-preference`. Use forward-only fill so
+    content stays visible before its timeline enters; unsupported
+    browsers and reduced-motion settings show all content immediately.
+    Parallax is limited to the actual owner portrait at 768px and wider.
 -   Only the Koleksi Rel Bab may use the approved pocket interaction:
     opening/closing animates its items with transform and opacity, and its
     own height with `grid-template-rows`. Opening lasts at most 380ms;
@@ -93,12 +115,12 @@ navigation/footer styling:
 These exceptions do not permit gradients, blur, floating decoration,
 continuous motion, or similar patterns elsewhere.
 
-The owner requires scroll-driven effects to preserve readability. The
-previous content reveal, clipping, and parallax treatment is disabled. Text
-and media must remain fully visible and crisp at every scroll position. Do not
-animate content opacity, filters, clipping, parallax, or transforms in
-response to vertical scrolling.
-Only the Jejak timeline spine/node decoration and thin reading-progress
+The owner requires scroll-driven effects to preserve readability. Text and
+media must remain fully visible and crisp at every scroll position, except
+for the narrowly scoped About effects above and the Jejak timeline
+spine/node decoration. Do not animate content opacity, filters, clipping,
+parallax, or transforms in response to vertical scrolling elsewhere. Only the
+Jejak timeline spine/node decoration, About effects, and thin reading-progress
 indicator may use native scroll timelines, gated by
 `prefers-reduced-motion: no-preference`. Do not add JS scroll listeners, and
 preserve native scrolling, history, and restoration. Only the Jejak

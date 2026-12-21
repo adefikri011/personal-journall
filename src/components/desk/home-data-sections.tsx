@@ -289,8 +289,10 @@ export async function HomeFeaturedSection({
 
 export async function HomeFocusSection({
   focusPromise,
+  windowClassName,
 }: {
   focusPromise: Promise<CurrentFocus>;
+  windowClassName?: string;
 }) {
   const focus = await focusPromise;
   if (!focus) return null;
@@ -302,7 +304,11 @@ export async function HomeFocusSection({
     >
       <div className="desk-container">
         <Window
-          className="desk-now-window"
+          className={
+            windowClassName
+              ? `desk-now-window ${windowClassName}`
+              : "desk-now-window"
+          }
           headingLevel={2}
           title={focus.fileName}
           titleText="pine"

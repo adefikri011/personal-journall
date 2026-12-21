@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 type PageIntroProps = {
+  className?: string;
   eyebrow?: string;
   title: ReactNode;
   description?: string;
@@ -8,13 +9,14 @@ type PageIntroProps = {
 };
 
 export function PageIntro({
+  className,
   eyebrow,
   title,
   description,
   children,
 }: PageIntroProps) {
   return (
-    <header className="page-heading">
+    <header className={`page-heading ${className ?? ""}`.trim()}>
       {eyebrow ? (
         <p className="page-heading__eyebrow">
           {eyebrow}

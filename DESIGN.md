@@ -756,16 +756,52 @@ update this document.
     stays `noindex`; do not present it as a real personal record.
 
 
-## 22. Scrolling and long-page experience
+## 22. About: Desktop Ade
+
+- About is a factual owner profile inside Journal, not a portfolio. Use only
+  the verified identity, link destinations, and supplied draft copy in
+  `src/content/about.ts`. Do not add project lists, skills, a CV, or
+  achievements.
+- Keep the page in the shared 1152px container. The opening profile uses four
+  data-bearing Windows: a real portrait preview, `profil.txt`, a Terminal
+  listing every category and its real entry count (including zero), and an
+  inbox of up to five recent entries. If the portrait is absent, show its
+  filename in a plain empty state without an avatar or illustration.
+- Window tones are `pine`, `marigold`, `ink`, and `light`; use them on About
+  only and preserve the default appearance of every other Window. Build the
+  Finder from the supplied three link groups and the existing FolderIcon.
+  External links open in a new tab with `rel="me noopener noreferrer"`; email
+  remains a `mailto:` link.
+- Reuse the existing homepage "Sekarang" component and data source when
+  present. Derive the journal count, earliest publication year, category
+  totals, latest entries, and status dates from the existing collection
+  catalog; do not hardcode content statistics.
+- Finder items may use the approved paper reveal: a paper marked "buka"
+  moves up 8px while the folder body rises 2px. Restrict transitions to
+  transform and opacity, 160ms, hover-capable devices, and
+  `prefers-reduced-motion: no-preference`. Stagger applies only to the six
+  supplied link folders.
+- About-only `.reveal`, `.clip-reveal`, and `.stagger` scroll effects are
+  native view-timeline CSS, gated by feature support and
+  `prefers-reduced-motion: no-preference`. Use forward-only fill so elements
+  remain visible before their timeline enters; unsupported browsers and
+  reduced-motion settings show all content immediately. Parallax is limited
+  to the actual portrait at 768px and wider.
+- The About `Person` JSON-LD must match visible verified facts and links.
+  Include no email, street address, or inferred personal details. The
+  colophon may list only fonts loaded by the app and technologies present in
+  `package.json`.
+
+## 23. Scrolling and long-page experience
 
 Scrolling is a core part of the reading experience and must remain native, predictable, and lightweight.
 
 - Use browser-native vertical scrolling. Never hijack wheel, touch, trackpad, keyboard, or browser history behavior.
 - Do not use scroll-jacking, cursor-following effects, scroll pinning, or JavaScript scroll listeners.
-- The owner approves only the small non-content enhancements below. They are wrapped in `@supports` and `@media (prefers-reduced-motion: no-preference)`. Without support or with reduced motion, content remains visible in its final state.
+-   The owner approves only the small non-content enhancements below and the scoped About effects in section 22. They are wrapped in `@supports` and `@media (prefers-reduced-motion: no-preference)`. About reveal animations use forward-only fill so content remains visible before entering a timeline; unsupported features and reduced motion leave it visible without effects.
 - Preserve native route navigation, browser history, back/forward behavior, and scroll restoration. Root smooth scrolling must use `data-scroll-behavior="smooth"` on `<html>` so Next.js can avoid smooth behavior during route restoration.
 - Set root `scroll-padding-top` and in-document `scroll-margin-top` from the `--scroll-offset` token. Use `scrollbar-gutter: stable`; do not use mandatory scroll snapping.
-- Do not use scroll-linked opacity, filters, clipping, parallax, or transforms on text or media. Keep all content fully visible and crisp at every scroll position.
+- Do not use scroll-linked opacity, filters, clipping, parallax, or transforms on text or media outside the narrowly scoped About effects in section 22. Keep all other content fully visible and crisp at every scroll position.
 - Jejak's horizontal photo strip may use native `scroll-snap-type: x proximity`; vertical page scrolling must never snap.
 - The Jejak active-month index may use one small `IntersectionObserver`; do not add a scroll handler or use JS to animate content.
 - The fixed 3px reading-progress indicator uses `scroll(root)` and is hidden when scroll timelines are unsupported, reduced motion is requested, or the current route is under `/admin`.

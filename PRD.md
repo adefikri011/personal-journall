@@ -128,8 +128,8 @@ multi-role permission system until there is a demonstrated need.
   `/jejak`                Combined milestone and  Index when populated
                           photo timeline
 
-  `/about`                Brief explanation of    Index
-                          the publication         
+  `/about`                Factual owner profile   Index
+                          and journal context
 
   `/search`               Search results          Noindex
 
@@ -288,6 +288,39 @@ static generation.
 **P1** - Table of contents generated from article headings. - Reading
 progress indicator, if it does not distract. - Related articles based on
 category/tags. - Previous/next article navigation.
+
+### 6.3a About and owner identity
+
+The owner explicitly approves displaying the verified identity details
+stored in `src/content/about.ts`: name, handle, city, field, an actual
+owner-provided portrait, outgoing website/social links, and a public email
+link. The same file is the single source for the visible profile and its
+link destinations. If no portrait file is present, show a plain missing-file
+state rather than a substitute image or avatar.
+
+Present About as the approved "Desktop Ade" composition: a portrait preview,
+`profil.txt`, a Terminal showing every category and its real entry count,
+recent published entries, a Finder containing the supplied three link groups,
+and the existing homepage "Sekarang" content when available. Reuse the
+existing collection catalog and homepage data component; do not add duplicate
+queries or hardcode counts. If the portrait file is absent, show its filename
+without an avatar or illustration. The colophon lists only fonts loaded by the
+application and technologies present in `package.json`.
+
+The owner explicitly approves the verified identity details in
+`src/content/about.ts`, the actual portrait, outgoing links, public email, and
+a matching `Person` JSON-LD entity. Preserve the supplied descriptions and
+destinations. External links open in a new tab with
+`rel="me noopener noreferrer"`; email uses `mailto:`.
+
+The About page may emit `Person` JSON-LD only for the visible, verified
+identity: name, alternate name, personal website URL, job title, the visible
+Instagram, LinkedIn, GitHub, and X links, and the portrait only when present.
+Do not include email, address, or other unverified properties.
+
+Journal is not a portfolio. Do not add project lists, skills, a CV, or
+achievements to About. The owner's separate website may appear as one of the
+outgoing links, but its project content belongs on that site.
 
 ### 6.4 Admin authentication
 

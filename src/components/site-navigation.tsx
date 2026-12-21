@@ -25,7 +25,11 @@ const navigation = [
 
 const compactNavigation = navigation.slice(0, 4);
 const moreNavigation = navigation.slice(4);
-const dockNavigation = navigation.slice(1, 4);
+const dockNavigation = [
+  navigation.find(({ href }) => href === "/journal"),
+  navigation.find(({ href }) => href === "/archive"),
+  navigation.find(({ href }) => href === "/jejak"),
+].filter((item): item is (typeof navigation)[number] => item !== undefined);
 const menuOnlyNavigation = navigation.filter(
   ({ href }) =>
     href !== "/" && !dockNavigation.some((item) => item.href === href),
