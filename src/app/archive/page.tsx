@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
-import { EmptyState } from "@/components/empty-state";
-import { EntryIndex } from "@/components/entry-index";
+import { ArchiveTerminal } from "@/components/archive-terminal";
 import { PageIntro } from "@/components/page-intro";
-import { Window } from "@/components/desk/window";
-import { ArchiveTreeSkeleton } from "@/components/desk/skeleton/page-skeletons";
-import { getPosts } from "@/lib/data/queries";
-import type { JournalPost } from "@/lib/data/types";
-import { formatMonthYear, getUtcMonth, getUtcYear } from "@/lib/formatters";
+import { getCollectionCatalog } from "@/lib/data/queries";
+import { formatDate, getUtcYear } from "@/lib/formatters";
+import { toArchiveIndex } from "@/lib/terminal/archive-index";
 
 export const metadata: Metadata = {
   title: "Arsip",
@@ -23,141 +18,33 @@ export const metadata: Metadata = {
   },
 };
 
-type MonthGroup = {
-  month: number;
-  posts: JournalPost[];
-};
-
-type YearGroup = {
-  year: number;
-  months: MonthGroup[];
-};
-
-function groupByYearAndMonth(posts: JournalPost[]): YearGroup[] {
-  const years = new Map<number, Map<number, JournalPost[]>>();
-
-  for (const post of posts) {
-    const year = getUtcYear(post.publishedAt);
-    const month = getUtcMonth(post.publishedAt);
-    const months = years.get(year) ?? new Map<number, JournalPost[]>();
-    const monthPosts = months.get(month) ?? [];
-    monthPosts.push(post);
-    months.set(month, monthPosts);
-    years.set(year, months);
-  }
-
-  return [...years.entries()]
-    .sort(([first], [second]) => second - first)
-    .map(([year, months]) => ({
-      year,
-      months: [...months.entries()]
-        .sort(([first], [second]) => second - first)
-        .map(([month, monthPosts]) => ({
-          month,
-          posts: monthPosts.sort((first, second) =>
-            second.publishedAt.localeCompare(first.publishedAt),
-          ),
-        })),
-    }));
-}
-
-async function ArchiveContent() {
-  const posts = await getPosts();
-
-  if (posts.length === 0) {
-    return (
-      <EmptyState
-        description="Arsip akan tersusun setelah tulisan pertama diterbitkan."
-        href="/journal"
-        linkLabel="Jelajahi jurnal"
-        title="Belum ada tulisan di arsip."
+export default async function ArchivePage() {
+  const catalog = await getCollectionCatalog();
+  const entries = toArchiveIndex(catalog.entries);
+  const years = entries.map((entry) => getUtcYear(entry.publishedAt));
+  const firstYear = years.length ? String(Math.min(...years)) : "";
+  const lastYear = years.length ? String(Math.max(...years)) : "";
+  const yearRange = firstYear && lastYear ? `${firstYear}-${lastYear}` : "belum ada tahun";
+  const latestDate = entries[0]?.publishedAt
+    ? formatDate(entries[0].publishedAt)
+    : "belum ada entri";
+  return (
+    <main className="site-container archive-page py-10 sm:py-12">
+      <PageIntro
+        description="Arsip journal disusun seperti folder: tahun, bulan, lalu berkas. Pilih perintah dari daftar atau ketik sendiri; mulai dengan help."
+        eyebrow="arsip /"
+        title={
+          <>
+            Ketik, lalu <span className="page-highlight">telusuri</span>.
+          </>
+        }
       />
-    );
-  }
-
-  const groups = groupByYearAndMonth(posts);
-
-  return (
-    <Window
-    className="archive-tree-window"
-    headingLevel={2}
-    title="arsip /"
-    >
-    <>
-      <nav aria-label="Pilih tahun arsip" className="mb-8 border-b border-line pb-4">
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {groups.map(({ year }) => (
-            <li key={year}>
-              <Link
-                className="inline-flex min-h-11 items-center text-ui text-ink-secondary underline underline-offset-4 hover:text-ink"
-                href={`#archive-${year}`}
-              >
-                {year}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div>
-        {groups.map(({ year, months }) => (
-          <section
-            aria-labelledby={`archive-${year}`}
-            className="archive-year"
-            key={year}
-          >
-            <h3 className="archive-year__number numeric" id={`archive-${year}`}>
-              {year}
-            </h3>
-            <div>
-              <p className="mb-5 text-small text-ink-secondary">
-                {months.reduce((total, item) => total + item.posts.length, 0)}{" "}
-                tulisan
-              </p>
-              <div>
-                {months.map(({ month, posts: monthPosts }) => {
-                  const monthId = `archive-${year}-${String(month + 1).padStart(2, "0")}`;
-                  const monthDate = `${year}-${String(month + 1).padStart(2, "0")}-01`;
-                  return (
-                    <section
-                      aria-labelledby={`${monthId}-title`}
-                      className="mb-8"
-                      id={monthId}
-                      key={month}
-                    >
-                      <h4
-                        className="mb-2 font-editorial text-h4 font-medium text-ink"
-                        id={`${monthId}-title`}
-                      >
-                        {formatMonthYear(monthDate)}
-                      </h4>
-                      <EntryIndex entries={monthPosts} showChapter />
-                    </section>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-      </>
-    </Window>
-  );
-}
-
-export default function ArchivePage() {
-  return (
-    <main className="site-container page-loading-shell py-10 sm:py-12">
-      <div>
-        <PageIntro
-          description="Telusuri tulisan berdasarkan tahun dan bulan. Setiap entri memiliki tautan permanen."
-          eyebrow="Kronologi"
-          title="Arsip dari waktu ke waktu."
-        />
-      </div>
-      <Suspense fallback={<ArchiveTreeSkeleton />}>
-        <ArchiveContent />
-      </Suspense>
+      <ArchiveTerminal
+        entries={entries.slice(0, 300)}
+        latestDate={latestDate}
+        totalCount={entries.length}
+        yearRange={yearRange}
+      />
     </main>
   );
 }

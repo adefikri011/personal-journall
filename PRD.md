@@ -660,3 +660,16 @@ only after deciding whether it is necessary.
 -   Clearly labeled demo fixtures are for local preview only; keep them
     out of indexing and replace them with owner-provided content before
     launch.
+
+## 16. Interactive archive terminal
+
+- `/archive` may present the published archive as a read-only virtual
+  filesystem: root, year, month, and entry-file levels.
+- The terminal must use indexed published entries with UTC year/month
+  grouping and must not expose drafts, scheduled entries, or future
+  publication dates.
+- Command parsing is allowlisted and output is structured, never HTML.
+  Shell syntax, evaluation, arbitrary URLs, and mutations are prohibited.
+- The server-rendered session and native list disclosure remain accessible
+  without JavaScript. Browser history lasts for the current tab in
+  `sessionStorage` and is limited to 50 command strings.

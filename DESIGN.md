@@ -907,3 +907,26 @@ Scrolling is a core part of the reading experience and must remain native, predi
     regions should be at least `70svh` and long enough to keep the footer
     below the viewport; section fallbacks should match their loaded
     section rather than use a generic page skeleton.
+
+## 28. Archive terminal
+
+- `/archive` is a read-only virtual filesystem. It uses the existing
+  journal data and `UTC` year/month grouping; it must not expose drafts,
+  scheduled entries, or entries published in the future.
+- The terminal Window uses the owner-approved ink tone only on `/archive`.
+  Its terminal tokens derive from existing tokens: `--term-bg`,
+  `--term-fg`, `--term-dim`, `--term-accent`, `--term-ok`, and
+  `--term-err`. Text contrast must meet WCAG AA.
+- Keep command output as structured React nodes, never HTML. Only the
+  allowlisted commands may execute. Reject pipes, redirects, wildcards,
+  evaluation, and arbitrary navigation.
+- Session history is limited to 50 command strings in `sessionStorage`,
+  wrapped in try/catch and scoped to the browser tab. The `history`
+  command displays it. No entry content is stored in session storage.
+- The command disclosure is a popover on desktop and a bottom sheet on
+  mobile. Internal scrollback is allowed for the archive terminal only.
+  The mobile dock is hidden only while the terminal input is focused.
+- Static server HTML includes the initial terminal session and the native
+  list fallback. Interactive controls are not rendered as functional
+  controls without hydration. The only block animation is a 120ms fade
+  for newly executed output, disabled by reduced motion.

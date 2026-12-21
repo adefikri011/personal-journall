@@ -438,7 +438,24 @@ when SEO routes or publication logic changes.
 -   Summarize changed files and behavior after implementation.
 -   Report tests actually run and their results.
 -   Explicitly mention known limitations and follow-up work.
--   Never claim a test passed if it was not run.
+- Never claim a test passed if it was not run.
+
+## 20. Archive terminal approval
+
+- `/archive` may use the ink Window tone and the documented terminal
+  token set. This page is a read-only virtual filesystem, not a general
+  command execution surface.
+- Command parsing must use a strict allowlist. Never use `eval`,
+  `dangerouslySetInnerHTML`, shell execution, pipes, redirects,
+  wildcards, or arbitrary URLs. Only published-index slugs may open.
+- Browser history uses `sessionStorage` with a 50-command limit and
+  try/catch. Do not persist private or full article content there.
+- A native disclosure supplies a no-JavaScript archive list. Existing
+  archive routes remain untouched; terminal links must not invent new
+  public routes or expose private data.
+- The command disclosure uses a desktop popover and mobile bottom sheet.
+  Internal terminal scrollback is the only approved internal scrollbar
+  for this page.
 
 ## 18. AI communication rules
 

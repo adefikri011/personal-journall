@@ -55,6 +55,31 @@ export function ArchiveTreeSkeleton() {
   );
 }
 
+export function ArchiveTerminalSkeleton() {
+  return (
+    <SkeletonWindow
+      className="archive-terminal-window archive-terminal-skeleton"
+      regionClassName="archive-terminal-skeleton-region"
+      title="arsip / terminal"
+      status={true}
+    >
+      <div aria-hidden="true" className="archive-terminal-skeleton__toolbar">
+        <SkeletonLine />
+        <SkeletonBlock />
+      </div>
+      <div aria-hidden="true" className="archive-terminal-skeleton__output">
+        {Array.from({ length: 8 }, (_, index) => (
+          <SkeletonLine key={index} />
+        ))}
+      </div>
+      <div aria-hidden="true" className="archive-terminal-skeleton__input">
+        <SkeletonLine />
+        <SkeletonBlock />
+      </div>
+    </SkeletonWindow>
+  );
+}
+
 export function ArticlePageSkeleton({
   hasCover = false,
 }: {
