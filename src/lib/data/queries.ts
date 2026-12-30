@@ -1,10 +1,18 @@
+import "server-only";
 import { cache } from "react";
+import { and, asc, desc, eq, isNotNull, lte } from "drizzle-orm";
+import {
+  articleDocumentSchema,
+  getArticleReadTime,
+  getArticleText,
+} from "@/lib/article-document-schema";
+import { db } from "@/lib/db";
+import { articles } from "@/lib/db/schema";
 import {
   categories,
   currentFocus,
   milestones,
   moments,
-  posts,
 } from "./content";
 import { getEntryKind, type EntryKind } from "./entry-kind";
 import type {
@@ -15,23 +23,66 @@ import type {
   Milestone,
 } from "./types";
 
-function isValidPublishedDate(value: string) {
-  const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return Number.isFinite(timestamp) && timestamp <= Date.now();
+function toDateOnly(value: Date) {
+  return value.toISOString().slice(0, 10);
 }
 
-function getPublishedPosts() {
-  return posts
-    .filter((post) => isValidPublishedDate(post.publishedAt))
-    .sort(
-      (first, second) =>
-        second.publishedAt.localeCompare(first.publishedAt) ||
-        first.slug.localeCompare(second.slug),
-    );
+function mapPublicArticle(row: typeof articles.$inferSelect): JournalPost {
+  if (!row.publishedAt) {
+    throw new Error(`Artikel "${row.id}" tidak memiliki tanggal publikasi.`);
+  }
+
+  const parsedContent = articleDocumentSchema.safeParse(row.content);
+  if (!parsedContent.success) {
+    throw new Error(`Artikel "${row.id}" memiliki dokumen yang tidak valid.`);
+  }
+
+  const category = categories.find((item) => item.slug === row.categorySlug);
+  const contentText = getArticleText(parsedContent.data);
+  const excerpt =
+    row.excerpt ||
+    `${contentText.slice(0, 180).trimEnd()}${contentText.length > 180 ? "…" : ""}`;
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt,
+    categorySlug: row.categorySlug,
+    publishedAt: toDateOnly(row.publishedAt),
+    readTime: getArticleReadTime(parsedContent.data),
+    chapter: category?.name ?? "",
+    coverImage: "",
+    coverImageAlt: "",
+    imageCaption: "",
+    tags: row.tags,
+    featured: false,
+    sections: [],
+    content: parsedContent.data,
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
+    updatedAt: toDateOnly(row.updatedAt),
+  };
 }
+
+const getPublishedArticleRows = cache(async () => {
+  const now = new Date();
+  return db
+    .select()
+    .from(articles)
+    .where(
+      and(
+        eq(articles.status, "published"),
+        isNotNull(articles.publishedAt),
+        lte(articles.publishedAt, now),
+      ),
+    )
+    .orderBy(desc(articles.publishedAt), asc(articles.slug));
+});
 
 export async function getPosts(): Promise<JournalPost[]> {
-  return getPublishedPosts();
+  const rows = await getPublishedArticleRows();
+  return rows.map(mapPublicArticle);
 }
 
 export async function getCurrentFocus(): Promise<CurrentFocus | null> {
@@ -41,7 +92,21 @@ export async function getCurrentFocus(): Promise<CurrentFocus | null> {
 export async function getPostBySlug(
   slug: string,
 ): Promise<JournalPost | undefined> {
-  return getPublishedPosts().find((post) => post.slug === slug);
+  const now = new Date();
+  const [row] = await db
+    .select()
+    .from(articles)
+    .where(
+      and(
+        eq(articles.slug, slug),
+        eq(articles.status, "published"),
+        isNotNull(articles.publishedAt),
+        lte(articles.publishedAt, now),
+      ),
+    )
+    .limit(1);
+
+  return row ? mapPublicArticle(row) : undefined;
 }
 
 export async function getCategories(): Promise<JournalCategory[]> {
@@ -55,7 +120,7 @@ export async function getCategoryBySlug(
 }
 
 export async function getCategoryPosts(slug: string): Promise<JournalPost[]> {
-  return getPublishedPosts().filter((post) => post.categorySlug === slug);
+  return (await getPosts()).filter((post) => post.categorySlug === slug);
 }
 
 export async function getMilestones(): Promise<Milestone[]> {

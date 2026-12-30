@@ -1,26 +1,17 @@
-import { categories, posts } from "@/lib/data/content";
+import { categories } from "@/lib/data/content";
+import type { JournalPost } from "@/lib/data/types";
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI"];
 
-const orderedPosts = [...posts].sort(
-  (first, second) =>
-    new Date(`${second.publishedAt}T00:00:00Z`).getTime() -
-    new Date(`${first.publishedAt}T00:00:00Z`).getTime(),
-);
-
-const entryNumbers = new Map(
-  orderedPosts.map((post, index) => [
-    post.slug,
-    String(Math.max(14, orderedPosts.length + 6) - index).padStart(3, "0"),
-  ]),
-);
-
-export function getEntryNumber(slug: string) {
-  const number = entryNumbers.get(slug);
-  if (!number) {
+export function getEntryNumber(
+  slug: string,
+  orderedPosts: readonly JournalPost[],
+) {
+  const index = orderedPosts.findIndex((post) => post.slug === slug);
+  if (index < 0) {
     throw new Error(`No entry number is defined for "${slug}".`);
   }
-  return number;
+  return String(Math.max(14, orderedPosts.length + 6) - index).padStart(3, "0");
 }
 
 export function getChapterNumber(categorySlug: string) {

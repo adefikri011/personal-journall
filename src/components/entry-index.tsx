@@ -5,12 +5,14 @@ import { formatDate } from "@/lib/formatters";
 
 type EntryIndexProps = {
   entries: JournalPost[];
+  allPosts: readonly JournalPost[];
   showChapter?: boolean;
   showExcerpt?: boolean;
 };
 
 export function EntryIndex({
   entries,
+  allPosts,
   showChapter = false,
   showExcerpt = false,
 }: EntryIndexProps) {
@@ -23,7 +25,9 @@ export function EntryIndex({
       {entries.map((post) => (
         <li key={post.id}>
           <Link className="entry-list__link" href={`/journal/${post.slug}`}>
-            <span className="entry-list__number">{getEntryNumber(post.slug)}</span>
+            <span className="entry-list__number">
+              {getEntryNumber(post.slug, allPosts)}
+            </span>
             <span className="entry-list__main">
               <span className="entry-list__title">{post.title}</span>
               {showChapter ? (

@@ -1,25 +1,26 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { auth } from "@/lib/auth";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { requireOwnerSession } from "@/lib/admin-auth";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function ProtectedAdminLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  const ownerEmail = process.env.JOURNAL_OWNER_EMAIL?.trim().toLowerCase();
+  const user = await requireOwnerSession();
 
-  if (
-    !session?.user ||
-    !ownerEmail ||
-    session.user.email.trim().toLowerCase() !== ownerEmail
-  ) {
-    redirect("/admin/login");
-  }
-
-  return children;
+  return (
+    <div className="admin-workspace">
+      <AdminSidebar
+        userEmail={user.email}
+        userName={user.name || user.email}
+      />
+      <div className="admin-workspace__content">{children}</div>
+    </div>
+  );
 }

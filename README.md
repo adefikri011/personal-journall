@@ -4,16 +4,16 @@ Journal is a personal publishing platform for writing, learning notes, academic 
 
 ## Current stage
 
-The public interface and Neon-backed Better Auth owner login are implemented.
-Public article, milestone, photo, and "Sekarang" data are intentionally empty.
-Content authoring workflows are not implemented yet.
+The public interface, Neon-backed Better Auth owner login, and the first
+article-writing workflow are implemented. Article content starts empty;
+milestone, photo, and "Sekarang" data are also intentionally empty.
 
 ## Stack
 
 - Next.js App Router and TypeScript
 - Tailwind CSS and shadcn/ui
 - Neon PostgreSQL, Drizzle ORM, and Better Auth
-- Cloudflare R2 and Tiptap are planned for later phases
+- Tiptap is used for article writing; Cloudflare R2 stores uploaded images and videos
 
 ## Local development
 
@@ -34,10 +34,12 @@ The checked-in `.env.example` documents:
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and
   `BETTER_AUTH_TRUSTED_ORIGINS` for owner sessions.
 - `JOURNAL_OWNER_EMAIL` for the one allowed admin account.
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and
+  `R2_BUCKET_NAME` for owner-only media uploads and private serving.
 
-The initial category names are configured in `src/lib/data/content.ts`.
-No sample articles or fixture media ship with the public site. Add owner-authored
-content only after the content-management workflow is implemented.
+The six article categories are configured in `src/lib/data/content.ts` and
+seeded by the article migration. No sample articles or fixture media ship with
+the public site.
 
 ## Owner authentication setup
 
@@ -52,6 +54,12 @@ npm run db:provision-owner
 npm run dev
 ```
 
+Drizzle loads `.env.local` using Next.js's environment loader. Apply committed
+migrations before deploying code that reads the article tables. The article
+editor supports text, headings, lists, links, quotes, code, images, and videos.
+Uploads are validated and stored in R2. Published media is exposed only by
+currently published articles that reference the media.
+
 The owner provision command creates or updates only the email named by
 `JOURNAL_OWNER_EMAIL`. Public sign-up is disabled.
 
@@ -65,6 +73,7 @@ The owner provision command creates or updates only the email named by
 - `/about` — about and contact
 - `/admin/login` — private owner login
 - `/admin` — protected owner dashboard
+- `/admin/articles` — protected article list, editor, draft, and publish workflow
 
 ## Quality checks
 

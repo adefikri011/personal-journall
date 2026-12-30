@@ -8,6 +8,20 @@
       "when": 1798614968328,
       "tag": "0000_open_black_crow",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798625892659,
+      "tag": "0001_overconfident_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798628739305,
+      "tag": "0002_needy_hercules",
+      "breakpoints": true
     }
   ]
 }

@@ -1,55 +1,75 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { AdminLogout } from "@/components/admin/admin-logout";
-import { auth } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/admin-auth";
 
 export default async function AdminPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  const ownerEmail = process.env.JOURNAL_OWNER_EMAIL?.trim().toLowerCase();
-
-  if (
-    !session?.user ||
-    !ownerEmail ||
-    session.user.email.trim().toLowerCase() !== ownerEmail
-  ) {
-    redirect("/admin/login");
-  }
+  const user = await requireOwnerSession();
 
   return (
-    <main className="admin-shell">
-      <section className="admin-window" aria-labelledby="admin-title">
-        <header className="admin-window__bar">
-          <span aria-hidden="true" className="admin-window__dots">
-            <span />
-            <span />
-            <span />
-          </span>
-          <h1 id="admin-title">admin / ringkasan</h1>
-        </header>
+    <main className="admin-overview" aria-labelledby="admin-title">
+      <header className="admin-page-heading">
+        <p className="admin-eyebrow">admin / ringkasan</p>
+        <h1 id="admin-title">Ringkasan</h1>
+        <p>Ruang kerja pemilik untuk mengakses Journal.</p>
+      </header>
 
-        <div className="admin-window__body">
-          <p className="admin-eyebrow">sesi pemilik</p>
-          <h2>{session?.user.name ?? "Ade Fikri A.A"}</h2>
-          <p className="admin-email">{session?.user.email}</p>
-
-          <nav className="admin-actions" aria-label="Tindakan admin">
-            <Link className="admin-link" href="/journal">
-              Buka Koleksi
-            </Link>
-            <Link className="admin-link" href="/archive">
-              Buka Arsip
-            </Link>
-            <AdminLogout />
-          </nav>
+      <section
+        aria-labelledby="admin-account-title"
+        className="admin-account-summary"
+      >
+        <div>
+          <p className="admin-eyebrow">akun pemilik</p>
+          <h2 id="admin-account-title">
+            {user.name || user.email}
+          </h2>
+          <p className="admin-email">{user.email}</p>
         </div>
+        <p className="admin-account-summary__status">Sesi terautentikasi</p>
+      </section>
 
-        <footer className="admin-status" aria-label="Status admin">
-          <span>akun terautentikasi</span>
-          <span>1 pemilik</span>
-        </footer>
+      <section
+        aria-labelledby="admin-public-links-title"
+        className="admin-public-links"
+      >
+        <header className="admin-section-heading">
+          <h2 id="admin-public-links-title">Situs publik</h2>
+          <p>Pintasan ke halaman yang dapat dibuka pengunjung.</p>
+        </header>
+        <nav aria-label="Pintasan situs publik">
+          <ul>
+            <li>
+              <Link className="admin-destination" href="/">
+                <span>Beranda</span>
+                <span className="admin-destination__path">/</span>
+              </Link>
+            </li>
+            <li>
+              <Link className="admin-destination" href="/journal">
+                <span>Koleksi</span>
+                <span className="admin-destination__path">/journal</span>
+              </Link>
+            </li>
+            <li>
+              <Link className="admin-destination" href="/archive">
+                <span>Arsip</span>
+                <span className="admin-destination__path">/archive</span>
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      </section>
+
+      <section
+        aria-labelledby="admin-writing-title"
+        className="admin-writing-entry"
+      >
+        <div>
+          <p className="admin-eyebrow">ruang kerja</p>
+          <h2 id="admin-writing-title">Tulisan</h2>
+          <p>Kelola draf dan tulisan yang sudah diterbitkan.</p>
+        </div>
+        <Link className="admin-submit admin-writing-entry__link" href="/admin/articles">
+          Kelola tulisan
+        </Link>
       </section>
     </main>
   );

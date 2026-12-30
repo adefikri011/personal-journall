@@ -43,8 +43,30 @@ export type JournalPost = {
   tags: string[];
   featured: boolean;
   sections: ArticleSection[];
+  content?: ArticleDocument;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt?: string;
   gallery?: JournalImageAsset[];
   video?: JournalVideoAsset;
+};
+
+export type ArticleDocument = {
+  type: "doc";
+  content: ArticleNode[];
+};
+
+export type ArticleNode = {
+  type: string;
+  attrs?: Record<string, string | number | null>;
+  content?: ArticleNode[];
+  text?: string;
+  marks?: ArticleMark[];
+};
+
+export type ArticleMark = {
+  type: string;
+  attrs?: Record<string, string | null>;
 };
 
 export type JournalCategory = {
