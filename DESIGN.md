@@ -930,3 +930,17 @@ Scrolling is a core part of the reading experience and must remain native, predi
   list fallback. Interactive controls are not rendered as functional
   controls without hydration. The only block animation is a 120ms fade
   for newly executed output, disabled by reduced motion.
+
+## 29. Owner admin
+
+- `/admin/login` and `/admin` are private, non-indexable owner surfaces.
+  Public navigation, footer, and demo fixture notices do not appear on
+  them.
+- The admin shell uses the existing warm canvas, surface, ink, pine, and
+  marigold tokens. It stays flat and restrained rather than becoming a
+  generic dashboard with invented metrics or decorative cards.
+- Login uses visible email/password labels, native form controls,
+  destructive-only error text, pending labels, and keyboard focus.
+- Logout is a real session action. The protected route must verify the
+  owner account on the server and redirect unauthenticated or mismatched
+  users to `/admin/login`.
