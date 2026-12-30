@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { categories } from "@/lib/data/mock-data";
+import { categories } from "@/lib/data/content";
 import { getCategoryTint } from "@/components/desk/category-tints";
 
 const siteLinks = [

@@ -254,7 +254,7 @@ redirects to `/journal`.
   remain usable without JavaScript.
 - Support `artikel`, `foto`, and `video` kinds only when the stored data
   can identify them. An article cover alone does not make an entry a
-  photo entry. Do not infer production video support from fixtures.
+  photo entry. Do not infer production video support from test data.
 - Provide chapter counts, newest publication date per chapter, and
   format counts within the selected chapter from one read-only data
   source.
@@ -265,8 +265,8 @@ redirects to `/journal`.
 - Empty results and empty chapters must explain the state and offer a
   safe way to clear filters or visit another populated chapter.
 - Canonical URLs omit query parameters. Search and filtered variants are
-  `noindex,follow`; empty chapters are `noindex`. Local fixtures remain
-  visibly labelled and `noindex`.
+  `noindex,follow`; empty chapters are `noindex`. Public content must be
+  owner-authored; test fixtures must not enter the public content source.
 
 The current data model does not persist an entry kind, photo gallery, or
 video source. Keep the adapter read-only and do not add a schema change
@@ -385,7 +385,7 @@ month-based public timeline at `/jejak`. - Include accurate dates,
 captions, and accessible image text. - Do not invent achievements,
 personal history, or photographs. - Redirect the former `/milestones` and
 `/moments` routes permanently to the relevant Jejak anchors. - Keep empty
-and fixture-only timelines out of the sitemap and mark them noindex.
+timelines out of the sitemap and mark them noindex.
 
 ## 7. SEO requirements --- high priority
 
@@ -657,9 +657,8 @@ only after deciding whether it is necessary.
 -   Public content must be fast and crawlable.
 -   The admin experience should be efficient, not visually overdesigned.
 -   Never sacrifice accessibility, security, or SEO for visual effects.
--   Clearly labeled demo fixtures are for local preview only; keep them
-    out of indexing and replace them with owner-provided content before
-    launch.
+-   Public pages contain only owner-authored records. Test fixtures remain
+    isolated from the application content source and public build.
 
 ## 16. Interactive archive terminal
 

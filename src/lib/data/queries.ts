@@ -1,13 +1,11 @@
 import { cache } from "react";
 import {
-  canonicalPosts,
   categories,
-  collectionFixtureSet,
   currentFocus,
   milestones,
   moments,
   posts,
-} from "./mock-data";
+} from "./content";
 import { getEntryKind, type EntryKind } from "./entry-kind";
 import type {
   CurrentFocus,
@@ -16,60 +14,59 @@ import type {
   JournalPost,
   Milestone,
 } from "./types";
-import { IS_DEMO_MODE } from "@/lib/site-config";
 
-const MOCK_LATENCY_MS = 800;
+function isValidPublishedDate(value: string) {
+  const timestamp = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(timestamp) && timestamp <= Date.now();
+}
 
-async function simulateLatency<T>(value: T): Promise<T> {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, MOCK_LATENCY_MS);
-  });
-  return value;
+function getPublishedPosts() {
+  return posts
+    .filter((post) => isValidPublishedDate(post.publishedAt))
+    .sort(
+      (first, second) =>
+        second.publishedAt.localeCompare(first.publishedAt) ||
+        first.slug.localeCompare(second.slug),
+    );
 }
 
 export async function getPosts(): Promise<JournalPost[]> {
-  const sortedPosts = [...canonicalPosts].sort((a, b) =>
-    b.publishedAt.localeCompare(a.publishedAt),
-  );
-  return simulateLatency(sortedPosts);
+  return getPublishedPosts();
 }
 
-export async function getCurrentFocus(): Promise<CurrentFocus> {
-  return simulateLatency(currentFocus);
+export async function getCurrentFocus(): Promise<CurrentFocus | null> {
+  return currentFocus;
 }
 
 export async function getPostBySlug(
   slug: string,
 ): Promise<JournalPost | undefined> {
-  return simulateLatency(posts.find((post) => post.slug === slug));
+  return getPublishedPosts().find((post) => post.slug === slug);
 }
 
 export async function getCategories(): Promise<JournalCategory[]> {
-  return simulateLatency(categories);
+  return categories;
 }
 
 export async function getCategoryBySlug(
   slug: string,
 ): Promise<JournalCategory | undefined> {
-  return simulateLatency(categories.find((category) => category.slug === slug));
+  return categories.find((category) => category.slug === slug);
 }
 
 export async function getCategoryPosts(slug: string): Promise<JournalPost[]> {
-  const categoryPosts = canonicalPosts
-    .filter((post) => post.categorySlug === slug)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  return simulateLatency(categoryPosts);
+  return getPublishedPosts().filter((post) => post.categorySlug === slug);
 }
 
 export async function getMilestones(): Promise<Milestone[]> {
-  return simulateLatency(
-    [...milestones].sort((a, b) => b.date.localeCompare(a.date)),
+  return [...milestones].sort((first, second) =>
+    second.date.localeCompare(first.date),
   );
 }
 
 export async function getMoments(): Promise<JournalMoment[]> {
-  return simulateLatency(
-    [...moments].sort((a, b) => b.date.localeCompare(a.date)),
+  return [...moments].sort((first, second) =>
+    second.date.localeCompare(first.date),
   );
 }
 
@@ -98,33 +95,13 @@ const kindExtensions: Record<EntryKind, string> = {
   video: ".mp4",
 };
 
-function isValidPublishedDate(value: string) {
-  const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return Number.isFinite(timestamp) && timestamp <= Date.now();
-}
-
 const getCollectionSource = cache(async () => {
   const [sourcePosts, categoryList] = await Promise.all([
-    simulateLatency(posts),
+    getPosts(),
     getCategories(),
   ]);
-  const orderedPosts = sourcePosts
-    .filter(
-      (post) =>
-        (!post.isDemo || IS_DEMO_MODE) &&
-        isValidPublishedDate(post.publishedAt) &&
-        !(
-          IS_DEMO_MODE &&
-          collectionFixtureSet.emptyChapterSlug === post.categorySlug
-        ),
-    )
-    .sort(
-      (first, second) =>
-        second.publishedAt.localeCompare(first.publishedAt) ||
-        first.slug.localeCompare(second.slug),
-    );
-  const firstNumber = Math.max(14, orderedPosts.length + 6);
-  const entries = orderedPosts.map((post, index) => {
+  const firstNumber = Math.max(14, sourcePosts.length + 6);
+  const entries = sourcePosts.map((post, index) => {
     const kind = getEntryKind(post);
     const number = String(firstNumber - index).padStart(3, "0");
 

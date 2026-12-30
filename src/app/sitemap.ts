@@ -1,33 +1,34 @@
 import type { MetadataRoute } from "next";
-import { categories, milestones, moments, posts } from "@/lib/data/mock-data";
-import { SITE_URL, IS_DEMO_MODE } from "@/lib/site-config";
+import {
+  getCategories,
+  getMilestones,
+  getMoments,
+  getPosts,
+} from "@/lib/data/queries";
+import { SITE_URL } from "@/lib/site-config";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  if (IS_DEMO_MODE) {
-    return [];
-  }
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [categories, milestones, moments, posts] = await Promise.all([
+    getCategories(),
+    getMilestones(),
+    getMoments(),
+    getPosts(),
+  ]);
 
-  const staticRoutes = [
-    "/",
-    "/journal",
-    "/archive",
-    "/about",
-  ];
-  const hasPublicJejakContent = [...milestones, ...moments].some(
-    (item) => !item.isDemo,
-  );
+  const staticRoutes = ["/", "/about"];
+  if (posts.length > 0) staticRoutes.push("/journal", "/archive");
+  const hasPublicJejakContent = milestones.length > 0 || moments.length > 0;
   if (hasPublicJejakContent) {
     staticRoutes.push("/jejak");
   }
 
   const populatedCategories = categories
     .filter((category) =>
-      posts.some((post) => post.categorySlug === category.slug && !post.isDemo),
+      posts.some((post) => post.categorySlug === category.slug),
     )
     .map((category) => `/categories/${category.slug}`);
 
   const publishedPosts = posts
-    .filter((post) => !post.isDemo)
     .map((post) => `/journal/${post.slug}`);
 
   return [...staticRoutes, ...populatedCategories, ...publishedPosts].map(

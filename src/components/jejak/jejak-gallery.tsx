@@ -255,9 +255,7 @@ export function MilestoneEntry({
     (item) => item.name === milestone.category,
   );
   const tint = category ? getCategoryTint(category.slug) : "var(--color-pine)";
-  const hasRelatedImage =
-    relatedPhotos.length > 0 ||
-    (!milestone.isDemo && Boolean(milestone.image));
+  const hasRelatedImage = relatedPhotos.length > 0 || Boolean(milestone.image);
 
   return (
     <li className="jejak-row jejak-row--entry jejak-entry--milestone">

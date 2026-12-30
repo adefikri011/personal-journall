@@ -128,7 +128,7 @@ export function CategoryPageHeader({
           <FolderIcon size={64} tint={tint} />
           <div>
             <h1>{category.name}</h1>
-            <p>{category.description}</p>
+            {category.description ? <p>{category.description}</p> : null}
           </div>
         </div>
       </Window>

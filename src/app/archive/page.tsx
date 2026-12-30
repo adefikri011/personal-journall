@@ -5,18 +5,27 @@ import { getCollectionCatalog } from "@/lib/data/queries";
 import { formatDate, getUtcYear } from "@/lib/formatters";
 import { toArchiveIndex } from "@/lib/terminal/archive-index";
 
-export const metadata: Metadata = {
-  title: "Arsip",
-  description:
-    "Telusuri tulisan Journal secara kronologis, dikelompokkan berdasarkan tahun dan bulan.",
-  alternates: { canonical: "/archive" },
-  openGraph: {
-    title: "Arsip — Journal",
-    description:
-      "Telusuri tulisan Journal secara kronologis, dikelompokkan berdasarkan tahun dan bulan.",
-    url: "/archive",
-  },
-};
+const description =
+  "Telusuri tulisan Journal secara kronologis, dikelompokkan berdasarkan tahun dan bulan.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const catalog = await getCollectionCatalog();
+  const hasEntries = catalog.entries.length > 0;
+
+  return {
+    title: "Arsip",
+    description,
+    alternates: { canonical: "/archive" },
+    robots: hasEntries
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
+    openGraph: {
+      title: "Arsip: Journal",
+      description,
+      url: "/archive",
+    },
+  };
+}
 
 export default async function ArchivePage() {
   const catalog = await getCollectionCatalog();

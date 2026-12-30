@@ -20,46 +20,36 @@ import type {
   JournalMoment,
   Milestone,
 } from "@/lib/data/types";
-import {
-  moments as fixtureMoments,
-  milestones as fixtureMilestones,
-} from "@/lib/data/mock-data";
 import { formatDate } from "@/lib/formatters";
-import { IS_DEMO_MODE, SITE_NAME } from "@/lib/site-config";
+import { SITE_NAME } from "@/lib/site-config";
 
 const description =
   "Kronologi milestone dan foto Journal, disusun menurut bulan dengan tanggal dan keterangan asli.";
 
-export function generateMetadata(): Metadata {
-  const hasPublicContent = [...fixtureMilestones, ...fixtureMoments].some(
-    (item) => !item.isDemo,
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const [milestones, moments] = await Promise.all([
+    getMilestones(),
+    getMoments(),
+  ]);
+  const hasPublicContent = milestones.length > 0 || moments.length > 0;
 
   return {
     title: "Jejak",
     description,
     alternates: { canonical: "/jejak" },
-    robots:
-      IS_DEMO_MODE || !hasPublicContent
-        ? { index: false, follow: false }
-        : { index: true, follow: true },
+    robots: hasPublicContent
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
     openGraph: {
       type: "website",
       title: `Jejak — ${SITE_NAME}`,
       description,
       url: "/jejak",
-      images: [
-        {
-          url: "/images/demo/peta-proyek.svg",
-          alt: "Ilustrasi folder dokumentasi Journal.",
-        },
-      ],
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: `Jejak — ${SITE_NAME}`,
       description,
-      images: ["/images/demo/peta-proyek.svg"],
     },
   };
 }
@@ -78,15 +68,9 @@ async function JejakStatus({
     milestonesPromise,
     momentsPromise,
   ]);
-  const visibleMilestones = milestones.filter(
-    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
-  );
-  const visibleMoments = moments.filter(
-    (moment) => !moment.isDemo || IS_DEMO_MODE,
-  );
   const allDates = [
-    ...visibleMilestones.map(({ date }) => date),
-    ...visibleMoments.map(({ date }) => date),
+    ...milestones.map(({ date }) => date),
+    ...moments.map(({ date }) => date),
   ].sort();
   const firstDate = allDates[0];
   const lastDate = allDates[allDates.length - 1];
@@ -94,9 +78,9 @@ async function JejakStatus({
 
   return (
     <div className="jejak-status numeric" role="status">
-      <span>{visibleMilestones.length} milestones</span>
+      <span>{milestones.length} milestones</span>
       <span aria-hidden="true">·</span>
-      <span>{visibleMoments.length} foto</span>
+      <span>{moments.length} foto</span>
       {firstDate && lastDate ? (
         <>
           <span aria-hidden="true">·</span>
@@ -128,13 +112,7 @@ async function JejakTimelineContent({
     momentsPromise,
     categoriesPromise,
   ]);
-  const visibleMilestones = milestones.filter(
-    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
-  );
-  const visibleMoments = moments.filter(
-    (moment) => !moment.isDemo || IS_DEMO_MODE,
-  );
-  const months = buildJejakMonths(visibleMilestones, visibleMoments);
+  const months = buildJejakMonths(milestones, moments);
   const timelineItems = months.map((month) => ({
     id: month.id,
     label: month.label,
@@ -160,16 +138,33 @@ async function JejakTimelineContent({
           <p>Jejak akan tersusun setelah ada milestone atau foto yang tercatat.</p>
         </Window>
       ) : (
-        <div className="jejak-layout">
-          <JejakIndex items={timelineItems} />
-          <JejakTimeline
-            categories={categories}
-            milestones={visibleMilestones}
-            months={months}
-          />
-        </div>
+        <>
+          <fieldset className="jejak-filter">
+            <legend>Tampilkan</legend>
+            <label>
+              <input defaultChecked id="jejak-filter-all" name="jejak-view" type="radio" />
+              <span>Semua</span>
+            </label>
+            <label>
+              <input id="jejak-filter-milestones" name="jejak-view" type="radio" />
+              <span>Milestones</span>
+            </label>
+            <label>
+              <input id="jejak-filter-photos" name="jejak-view" type="radio" />
+              <span>Foto</span>
+            </label>
+          </fieldset>
+          <div className="jejak-layout">
+            <JejakIndex items={timelineItems} />
+            <JejakTimeline
+              categories={categories}
+              milestones={milestones}
+              months={months}
+            />
+          </div>
+        </>
       )}
-      <JejakLightbox moments={visibleMoments} />
+      <JejakLightbox moments={moments} />
     </>
   );
 }
@@ -198,22 +193,6 @@ export default function JejakPage() {
           momentsPromise={dataPromises.momentsPromise}
         />
       </Suspense>
-
-      <fieldset className="jejak-filter">
-        <legend>Tampilkan</legend>
-        <label>
-          <input defaultChecked id="jejak-filter-all" name="jejak-view" type="radio" />
-          <span>Semua</span>
-        </label>
-        <label>
-          <input id="jejak-filter-milestones" name="jejak-view" type="radio" />
-          <span>Milestones</span>
-        </label>
-        <label>
-          <input id="jejak-filter-photos" name="jejak-view" type="radio" />
-          <span>Foto</span>
-        </label>
-      </fieldset>
 
       <div className="jejak-timeline-slot">
         <Suspense fallback={<JejakTimelineSkeleton />}>

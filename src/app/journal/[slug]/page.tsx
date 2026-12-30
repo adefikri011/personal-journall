@@ -6,11 +6,11 @@ import { Suspense } from "react";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { EntryIndex } from "@/components/entry-index";
 import { ArticlePageSkeleton } from "@/components/desk/skeleton/page-skeletons";
-import { categories, posts } from "@/lib/data/mock-data";
+import { categories, posts } from "@/lib/data/content";
 import { getPostBySlug, getPosts } from "@/lib/data/queries";
 import { formatLongDate } from "@/lib/formatters";
 import { getChapterNumber, getEntryNumber } from "@/lib/editorial";
-import { IS_DEMO_MODE, SITE_URL } from "@/lib/site-config";
+import { SITE_URL } from "@/lib/site-config";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 export function generateStaticParams() {
@@ -31,28 +31,27 @@ export async function generateMetadata({
   }
 
   const canonical = `/journal/${post.slug}`;
-  const robots = IS_DEMO_MODE
-    ? { index: false, follow: false }
-    : { index: true, follow: true };
+  const hasCover = Boolean(post.coverImage.trim());
 
   return {
     title: post.title,
     description: post.excerpt,
     alternates: { canonical },
-    robots,
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt,
       url: canonical,
       publishedTime: post.publishedAt,
-      images: [{ url: post.coverImage, alt: post.coverImageAlt }],
+      ...(hasCover
+        ? { images: [{ url: post.coverImage, alt: post.coverImageAlt }] }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: hasCover ? "summary_large_image" : "summary",
       title: post.title,
       description: post.excerpt,
-      images: [post.coverImage],
+      ...(hasCover ? { images: [post.coverImage] } : {}),
     },
   };
 }
@@ -94,27 +93,25 @@ async function ArticleContent({
         item.slug !== post.slug && item.categorySlug === post.categorySlug,
     )
     .slice(0, 3);
-  const hasCover = !post.isDemo && Boolean(post.coverImage);
+  const hasCover = Boolean(post.coverImage.trim());
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
     datePublished: post.publishedAt,
-    image: `${SITE_URL}${post.coverImage}`,
     mainEntityOfPage: `${SITE_URL}/journal/${post.slug}`,
+    ...(hasCover ? { image: `${SITE_URL}${post.coverImage}` } : {}),
   };
 
   return (
     <main className="site-container py-10 sm:py-14 lg:py-16" id="main">
-      {!IS_DEMO_MODE && !post.isDemo ? (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(articleSchema),
-          }}
-          type="application/ld+json"
-        />
-      ) : null}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(articleSchema),
+        }}
+        type="application/ld+json"
+      />
 
       <article
         className={`article-layout${post.sections.length >= 4 ? " article-layout--toc" : ""}`}
@@ -271,7 +268,7 @@ export default async function ArticlePage(
     <Suspense
       fallback={
         <ArticlePageSkeleton
-          hasCover={!knownPost.isDemo && Boolean(knownPost.coverImage)}
+          hasCover={Boolean(knownPost.coverImage.trim())}
         />
       }
     >

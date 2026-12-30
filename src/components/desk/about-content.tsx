@@ -275,7 +275,7 @@ export function AboutPageContent({
   portraitSrc,
 }: {
   catalogPromise: CatalogPromise;
-  focusPromise: Promise<CurrentFocus>;
+  focusPromise: Promise<CurrentFocus | null>;
   portraitFilename: string;
   portraitSrc: string | null;
 }) {

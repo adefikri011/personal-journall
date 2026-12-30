@@ -17,7 +17,6 @@ import {
   getUtcMonth,
   getUtcYear,
 } from "@/lib/formatters";
-import { IS_DEMO_MODE } from "@/lib/site-config";
 import type { CurrentFocus } from "@/lib/data/types";
 
 type HomeDataPromises = {
@@ -174,15 +173,6 @@ export async function HomeFoldersSection({
               <span className="desk-folder-status__default">
                 {categories.length} folder
               </span>
-              {categories.map((category) => (
-                <span
-                  className="desk-folder-status__description"
-                  data-folder-status={category.slug}
-                  key={category.slug}
-                >
-                  {category.description}
-                </span>
-              ))}
             </div>
           }
           title="journal / bab"
@@ -212,9 +202,6 @@ export async function HomeFoldersSection({
                     <span className="desk-folder-link__count">
                       {count} tulisan
                     </span>
-                    <span className="desk-folder-link__description">
-                      {category.description}
-                    </span>
                   </Link>
                 </li>
               );
@@ -235,7 +222,6 @@ export async function HomeFeaturedSection({
   const featuredPost = posts.find(
     (post) =>
       post.featured &&
-      !post.isDemo &&
       Boolean(post.coverImage.trim()) &&
       Boolean(post.coverImageAlt.trim()),
   );
@@ -291,7 +277,7 @@ export async function HomeFocusSection({
   focusPromise,
   windowClassName,
 }: {
-  focusPromise: Promise<CurrentFocus>;
+  focusPromise: Promise<CurrentFocus | null>;
   windowClassName?: string;
 }) {
   const focus = await focusPromise;
@@ -339,11 +325,7 @@ export async function HomeMilestonesSection({
     milestonesPromise,
     categoriesPromise,
   ]);
-  const visibleMilestones = milestones.filter(
-    (milestone) => !milestone.isDemo || IS_DEMO_MODE,
-  );
-
-  if (visibleMilestones.length === 0) return null;
+  if (milestones.length === 0) return null;
 
   return (
     <section
@@ -367,11 +349,11 @@ export async function HomeMilestonesSection({
             </Link>
           }
           className="desk-log-window"
-          status={`${visibleMilestones.length} catatan`}
+          status={`${milestones.length} catatan`}
           title="milestones.log"
         >
           <ol className="desk-log-list">
-            {visibleMilestones.slice(0, 5).map((milestone) => {
+            {milestones.slice(0, 5).map((milestone) => {
               const category = categoryForMilestone(categories, milestone);
               const tint = category
                 ? getCategoryTint(category.slug)
@@ -404,9 +386,8 @@ export async function HomeMomentsContent({
   momentsPromise: Promise<JournalMoment[]>;
 }) {
   const moments = await momentsPromise;
-  const realMoments = moments.filter((moment) => !moment.isDemo);
 
-  if (realMoments.length === 0) {
+  if (moments.length === 0) {
     return (
       <Window
         action={
@@ -417,7 +398,7 @@ export async function HomeMomentsContent({
         className="desk-empty-moments"
         title="moments / (kosong)"
       >
-        <p>Foto asli belum ditambahkan.</p>
+        <p>Belum ada foto yang ditambahkan.</p>
       </Window>
     );
   }
@@ -425,7 +406,7 @@ export async function HomeMomentsContent({
   return (
     <>
       <div className="desk-moments-grid">
-        {realMoments.slice(0, 4).map((moment) => (
+        {moments.slice(0, 4).map((moment) => (
           <figure key={moment.id}>
             <div>
               <Window

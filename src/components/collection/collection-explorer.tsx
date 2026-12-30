@@ -41,8 +41,7 @@ function entryMetric(entry: CollectionEntry) {
   if (entry.kind === "video") {
     const seconds = entry.video?.durationSeconds;
     if (seconds === undefined) return "durasi belum dicatat";
-    const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-    return `${entry.video?.isDemoDuration ? "durasi contoh " : ""}${duration}`;
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
   return `${entry.readTime} menit baca`;
@@ -188,6 +187,7 @@ function CollectionEmptyState({
   const categoryLinks = catalog.categories
     .filter((category) => category.slug !== categorySlug)
     .filter((category) => (catalog.facets.categoryCounts[category.slug] ?? 0) > 0);
+  const catalogIsEmpty = catalog.facets.totalEntries === 0;
 
   return (
     <Window
@@ -196,8 +196,16 @@ function CollectionEmptyState({
       title="koleksi / (kosong)"
     >
       <div className="collection-empty">
-        <p>Tidak ada entri yang cocok dengan pilihan ini.</p>
-        <Link href="/journal">Hapus semua filter</Link>
+        <p>
+          {catalogIsEmpty
+            ? "Belum ada entri di Koleksi."
+            : "Tidak ada entri yang cocok dengan pilihan ini."}
+        </p>
+        {catalogIsEmpty ? (
+          <Link href="/">Kembali ke beranda</Link>
+        ) : (
+          <Link href="/journal">Hapus semua filter</Link>
+        )}
         {categoryLinks.length > 0 ? (
           <nav aria-label="Bab lain yang memiliki entri">
             <ul>

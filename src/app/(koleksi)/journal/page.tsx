@@ -6,13 +6,14 @@ import {
   type CollectionSearchParams,
 } from "@/lib/collection-params";
 import { getCollectionCatalog } from "@/lib/data/queries";
-import { IS_DEMO_MODE } from "@/lib/site-config";
 
 export async function generateMetadata({
   searchParams,
 }: PageProps<"/journal">): Promise<Metadata> {
   const params = await searchParams;
-  const noindex = IS_DEMO_MODE || hasCollectionQueryParams(params);
+  const catalog = await getCollectionCatalog();
+  const noindex =
+    catalog.entries.length === 0 || hasCollectionQueryParams(params);
   const description =
     "Jelajahi artikel, foto, dan video yang disusun dalam bab-bab Koleksi Journal.";
 

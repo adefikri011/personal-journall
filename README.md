@@ -4,11 +4,9 @@ Journal is a personal publishing platform for writing, learning notes, academic 
 
 ## Current stage
 
-The public Journal interface is implemented with typed local demo fixtures.
-Neon-backed Better Auth owner login is implemented.
-CMS article editing workflows are not implemented yet.
-Fixture articles, milestones, and moments are illustrative and must be
-replaced with owner-provided content before launch.
+The public interface and Neon-backed Better Auth owner login are implemented.
+Public article, milestone, photo, and "Sekarang" data are intentionally empty.
+Content authoring workflows are not implemented yet.
 
 ## Stack
 
@@ -31,16 +29,15 @@ Open [http://localhost:3000](http://localhost:3000).
 The checked-in `.env.example` documents:
 
 - `NEXT_PUBLIC_SITE_URL` for canonical URLs and sitemap entries.
-- `JOURNAL_DEMO_MODE` to keep demo content out of search indexing.
 - `JOURNAL_CONTACT_EMAIL` for the About page contact link.
 - `DATABASE_URL` for the Neon PostgreSQL connection.
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and
   `BETTER_AUTH_TRUSTED_ORIGINS` for owner sessions.
 - `JOURNAL_OWNER_EMAIL` for the one allowed admin account.
 
-Demo mode is enabled by default. Keep it enabled until all fixture data in
-`src/lib/data/mock-data.ts` and demo images in `public/images/demo/` have
-been replaced with real content. Do not disable it to publish the fixtures.
+The initial category names are configured in `src/lib/data/content.ts`.
+No sample articles or fixture media ship with the public site. Add owner-authored
+content only after the content-management workflow is implemented.
 
 ## Owner authentication setup
 

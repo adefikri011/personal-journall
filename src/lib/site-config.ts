@@ -19,7 +19,6 @@ if (
 }
 
 export const SITE_URL = siteUrl.origin;
-export const IS_DEMO_MODE = process.env.JOURNAL_DEMO_MODE !== "false";
 export const CONTACT_EMAIL = configuredContactEmail || undefined;
 export const SITE_NAME = "Journal";
 export const SITE_DESCRIPTION =

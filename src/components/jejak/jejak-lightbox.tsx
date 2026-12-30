@@ -178,11 +178,6 @@ export function JejakLightbox({ moments }: JejakLightboxProps) {
               Foto berikutnya
             </button>
           </nav>
-          {activeMoment.isDemo ? (
-            <p className="jejak-lightbox__fixture">
-              Fixture lokal untuk pengujian tampilan.
-            </p>
-          ) : null}
         </>
       ) : null}
     </dialog>

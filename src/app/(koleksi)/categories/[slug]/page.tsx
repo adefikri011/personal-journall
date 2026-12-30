@@ -7,9 +7,9 @@ import {
   type CollectionSearchParams,
 } from "@/lib/collection-params";
 import { getCollectionCatalog } from "@/lib/data/queries";
-import { categories } from "@/lib/data/mock-data";
+import { categories } from "@/lib/data/content";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { IS_DEMO_MODE, SITE_URL } from "@/lib/site-config";
+import { SITE_URL } from "@/lib/site-config";
 
 export function generateStaticParams() {
   return categories.map(({ slug }) => ({ slug }));
@@ -31,19 +31,20 @@ export async function generateMetadata({
 
   const catalog = await getCollectionCatalog(slug);
   const empty = (catalog.facets.categoryCounts[slug] ?? 0) === 0;
-  const noindex =
-    IS_DEMO_MODE || empty || hasCollectionQueryParams(rawSearchParams);
+  const noindex = empty || hasCollectionQueryParams(rawSearchParams);
+  const description =
+    category.description ?? `${category.name} di Koleksi Journal.`;
 
   return {
     title: category.name,
-    description: category.description,
+    description,
     alternates: { canonical: `/categories/${category.slug}` },
     robots: noindex
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
       title: `${category.name} — Koleksi Journal`,
-      description: category.description,
+      description,
       url: `/categories/${category.slug}`,
     },
   };

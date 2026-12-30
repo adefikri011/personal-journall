@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { JournalImageAsset, JournalVideoAsset } from "@/lib/data/types";
-import { IS_DEMO_MODE } from "@/lib/site-config";
 
 type MediaFigureProps = {
   media: JournalImageAsset | JournalVideoAsset;
@@ -98,19 +97,13 @@ export function MediaFigure({
               />
             </svg>
           ) : null}
-          {media.isDemoDuration ? (
-            <span className="collection-media__fixture-label">
-              poster contoh
-            </span>
-          ) : null}
         </div>
       ) : (
         <div className="collection-media__empty">
-          {IS_DEMO_MODE ? "poster belum ada" : "Media video tidak dapat ditampilkan."}
+          Poster video belum tersedia.
         </div>
       )}
       <figcaption>
-        {media.isDemoDuration ? "durasi contoh " : ""}
         {media.durationSeconds !== undefined
           ? formatDuration(media.durationSeconds)
           : "durasi belum dicatat"}

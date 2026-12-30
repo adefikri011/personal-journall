@@ -20,7 +20,6 @@ export type JournalVideoAsset = {
   width: number;
   height: number;
   durationSeconds?: number;
-  isDemoDuration?: boolean;
   caption: string;
   captions?: {
     src: string;
@@ -44,18 +43,14 @@ export type JournalPost = {
   tags: string[];
   featured: boolean;
   sections: ArticleSection[];
-  isDemo: boolean;
   gallery?: JournalImageAsset[];
   video?: JournalVideoAsset;
-  isCollectionFixture?: boolean;
 };
 
 export type JournalCategory = {
   slug: string;
   name: string;
-  description: string;
-  path: string;
-  isDemo: boolean;
+  description?: string;
 };
 
 export type Milestone = {
@@ -67,7 +62,6 @@ export type Milestone = {
   image: string;
   imageAlt: string;
   caption: string;
-  isDemo: boolean;
 };
 
 export type JournalMoment = {
@@ -78,7 +72,6 @@ export type JournalMoment = {
   date: string;
   image: string;
   imageAlt: string;
-  isDemo: boolean;
 };
 
 export type CurrentFocus = {
@@ -86,5 +79,4 @@ export type CurrentFocus = {
   description: string;
   fileName: string;
   updatedAt: string;
-  isDemo: boolean;
 };

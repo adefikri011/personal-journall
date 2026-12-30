@@ -26,7 +26,7 @@ import {
   getPosts,
 } from "@/lib/data/queries";
 import type { JournalCategory, JournalPost } from "@/lib/data/types";
-import { IS_DEMO_MODE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-config";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 type HomePromises = {
@@ -261,14 +261,12 @@ export default function HomePage() {
 
   return (
     <main id="main">
-      {!IS_DEMO_MODE ? (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(websiteSchema),
-          }}
-          type="application/ld+json"
-        />
-      ) : null}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(websiteSchema),
+        }}
+        type="application/ld+json"
+      />
 
       <section aria-labelledby="home-title" className="desk-hero">
         <div className="desk-container desk-hero__grid">

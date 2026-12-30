@@ -298,23 +298,22 @@ Use this exact sequence. A section appears only when its required data
 exists, except Moments, which gets a clear empty Window when no authentic
 photos exist:
 
-1.  A labeled, non-yellow fixture status strip in demo mode.
-2.  Hero with one headline, one highlighted phrase, a short description,
+1.  Hero with one headline, one highlighted phrase, a short description,
     primary "Baca jurnal" AddressChip, archive link, and a Window of recent
     files. Use real slugs as filenames, titles, categories, publication
     dates, and reading times. Show the latest article preview on tablet and
     desktop, but not on mobile.
-3.  "Folder tulisan": category folders with authentic descriptions and
-    accurate article counts.
-4.  Featured writing only when a featured post has authentic cover media.
-5.  "Sekarang": a data-backed Window with the actual filename, update date,
+2.  "Folder tulisan": category folders with visible labels and accurate
+    counts. Show a description only when the owner has supplied one.
+3.  Featured writing only when a featured post has authentic cover media.
+4.  "Sekarang": a data-backed Window with the actual filename, update date,
     heading, and description.
-6.  Milestones as a dated log with category tint and readable label.
-7.  Moments as small photo Windows only for authentic media; otherwise
+5.  Milestones as a dated log with category tint and readable label.
+6.  Moments as small photo Windows only for authentic media; otherwise
     state that no authentic photos are available and link to `/jejak#foto`.
-8.  Archive as a native disclosure tree of years and months, linking to
+7.  Archive as a native disclosure tree of years and months, linking to
     the archive page's real month anchors.
-9.  Footer with wordmark, useful site and chapter links, copyright, and
+8.  Footer with wordmark, useful site and chapter links, copyright, and
     back-to-top.
 
 ### Hero rules
@@ -332,8 +331,8 @@ photos exist:
 ### Featured story
 
 -   Display an authentic cover only when one is available.
--   Demo/fixture illustrations are not editorial imagery and must not be
-    displayed as article covers or decorative hero assets.
+-   Illustrations are not editorial imagery and must not be displayed as
+    article covers or decorative hero assets.
 
 ### Latest writing list
 
@@ -408,8 +407,7 @@ photos exist:
 -   Query variants canonicalize to the base route and are
     `noindex,follow`; empty chapters are not indexed.
 -   Derive entry kind only from stored data. A cover alone does not make
-    an article a photo entry. Demo fixtures are visibly labelled and
-    never appear in production mode.
+    an article a photo entry. Do not ship fixture entries in public builds.
 
 ## 9. Article detail page
 
@@ -745,15 +743,15 @@ update this document.
 -   Every metaphor must expose real information such as a slug, path,
     count, date, or update timestamp. Do not add decorative windows,
     invented filenames, or invented content.
--   Use authentic covers and Moments photos only. Fixture artwork is not
-    authentic media and must not be presented as a cover or photograph.
+-   Use owner-provided covers and Moments photos only. Placeholder artwork
+    must not be presented as a cover or photograph.
 -   A category tint always accompanies a visible category label and
     readable ink text. Keep tints centralized.
 -   The desktop photo-window rotation is static, alternating, and no
     greater than 2 degrees; mobile photos remain unrotated.
 -   Wallpaper dots are a restrained CSS background-image texture.
--   Demo content remains explicitly identified as local fixture data and
-    stays `noindex`; do not present it as a real personal record.
+-   Do not ship demo content or fixture media in public pages. Keep the
+    designed empty states visible until owner-authored content is added.
 
 
 ## 22. About: Desktop Ade
@@ -827,8 +825,8 @@ Scrolling is a core part of the reading experience and must remain native, predi
 - Tint the milestone Window title bar from the centralized category map and retain the category name as text. Keep dates in `<time>` elements and titles in the heading outline.
 - Adapt the photo display by count: one photo uses one Window, 2--4 use a cluster, 5--12 use a horizontal native scroller, and 13+ use a 12-image contact sheet with the remainder in native `<details>`. If at least three unassigned photos share an ISO week, show only the densest week in one weekly Window; display all other photos once using the count-based layout.
 - Use stored filenames, dates, alt text, captions, and explicit image dimensions. Native links are the no-JavaScript fallback. A client dialog must restore focus, support Escape and previous/next navigation within the month, and lock body scrolling only while open.
-- Omit empty months. When both datasets are empty, show a purposeful `jejak.log (kosong)` Window. Empty and fixture-only pages are noindex and excluded from the sitemap.
-- Local test fixtures are permitted only in demo/noindex mode, visibly labelled as fixtures, with neutral flat SVGs and no fabricated personal history.
+- Omit empty months. When both datasets are empty, show a purposeful `jejak.log (kosong)` Window. Empty pages are noindex and excluded from the sitemap.
+- Do not ship timeline fixtures or invented personal history in public builds.
 
 ## 24. Performance and visual stability
 
@@ -934,8 +932,7 @@ Scrolling is a core part of the reading experience and must remain native, predi
 ## 29. Owner admin
 
 - `/admin/login` and `/admin` are private, non-indexable owner surfaces.
-  Public navigation, footer, and demo fixture notices do not appear on
-  them.
+  Public navigation and footer do not appear on them.
 - The admin shell uses the existing warm canvas, surface, ink, pine, and
   marigold tokens. It stays flat and restrained rather than becoming a
   generic dashboard with invented metrics or decorative cards.
