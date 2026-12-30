@@ -31,7 +31,7 @@ export default async function ArchivePage() {
   return (
     <main className="site-container archive-page py-10 sm:py-12">
       <PageIntro
-        description="Arsip journal disusun seperti folder: tahun, bulan, lalu berkas. Pilih perintah dari daftar atau ketik sendiri; mulai dengan help."
+        description="Arsip journal dalam bentuk terminal sederhana."
         eyebrow="arsip /"
         title={
           <>

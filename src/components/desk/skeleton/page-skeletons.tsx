@@ -22,63 +22,6 @@ export function RootPageSkeleton() {
   );
 }
 
-function ArchiveTreeRow({
-  indent = false,
-}: {
-  indent?: boolean;
-}) {
-  return (
-    <SkeletonRow
-      className={`desk-skeleton-archive-row${indent ? " is-indented" : ""}`}
-    >
-      <SkeletonBlock className="desk-skeleton-archive-chevron" />
-      <SkeletonBlock className="desk-skeleton-archive-folder" />
-      <SkeletonLine />
-    </SkeletonRow>
-  );
-}
-
-export function ArchiveTreeSkeleton() {
-  return (
-    <SkeletonWindow
-      className="archive-tree-window desk-skeleton-archive-window"
-      regionClassName="desk-skeleton-archive-region"
-      title="arsip /"
-    >
-      <div className="desk-skeleton-archive-tree">
-        <ArchiveTreeRow />
-        <ArchiveTreeRow indent />
-        <ArchiveTreeRow indent />
-        <ArchiveTreeRow />
-      </div>
-    </SkeletonWindow>
-  );
-}
-
-export function ArchiveTerminalSkeleton() {
-  return (
-    <SkeletonWindow
-      className="archive-terminal-window archive-terminal-skeleton"
-      regionClassName="archive-terminal-skeleton-region"
-      title="arsip / terminal"
-      status={true}
-    >
-      <div aria-hidden="true" className="archive-terminal-skeleton__toolbar">
-        <SkeletonLine />
-        <SkeletonBlock />
-      </div>
-      <div aria-hidden="true" className="archive-terminal-skeleton__output">
-        {Array.from({ length: 8 }, (_, index) => (
-          <SkeletonLine key={index} />
-        ))}
-      </div>
-      <div aria-hidden="true" className="archive-terminal-skeleton__input">
-        <SkeletonLine />
-        <SkeletonBlock />
-      </div>
-    </SkeletonWindow>
-  );
-}
 
 export function ArticlePageSkeleton({
   hasCover = false,
